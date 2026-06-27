@@ -10,9 +10,8 @@ from services.storage import (
     get_note, list_notes, upgrade_to_detailed,
     record_api_cost, get_topics, get_random_notes,
     list_projects, set_note_project, set_timeline,
-    delete_note,
+    delete_note, safe_filename,
 )
-from services.storage import safe_filename
 from services.extractor import youtube_video_id, extract_youtube_full, segments_to_transcript
 from services.chapters import resolve_chapters
 from services.task_queue import new_task, enqueue, queue_meta
@@ -170,6 +169,7 @@ async def export_note(
     mode: str = Query("insight"),
     download: int = Query(0),
 ):
+    mode = mode if mode in ("full", "insight") else "insight"
     note = await get_note(config.DB_PATH, note_id)
     if not note:
         return PlainTextResponse("노트를 찾을 수 없습니다.", status_code=404)

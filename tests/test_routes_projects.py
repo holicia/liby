@@ -122,6 +122,8 @@ async def test_export_digest_insight():
     assert resp.status_code == 200
     assert resp.headers["content-type"].startswith("text/markdown")
     assert "## 테마" in resp.text
+    assert "X-Export-Chars" in resp.headers
+    assert resp.headers["X-Export-Chars"] == str(len(resp.text))
 
 
 @pytest.mark.asyncio

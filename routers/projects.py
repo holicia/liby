@@ -104,6 +104,7 @@ async def export_digest(
     mode: str = Query("insight"),
     download: int = Query(0),
 ):
+    mode = mode if mode in ("full", "insight") else "insight"
     cached = await get_project_digest(config.DB_PATH, project_id)
     if not cached:
         return PlainTextResponse("다이제스트가 없습니다.", status_code=404)

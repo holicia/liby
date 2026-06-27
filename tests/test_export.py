@@ -70,6 +70,11 @@ def test_full_mode_has_frontmatter_and_body():
     assert '> [0:30] "원문 인용"' in md       # 인용·타임스탬프 보존
 
 
+def test_full_mode_title_with_quote_is_escaped():
+    md = render_note_markdown(_base_note(title='He said "hi"'), "full")
+    assert 'title: "He said \\"hi\\""' in md
+
+
 def test_full_mode_includes_project_when_present():
     md = render_note_markdown(_base_note(project="내프로젝트"), "full")
     assert "project: 내프로젝트" in md

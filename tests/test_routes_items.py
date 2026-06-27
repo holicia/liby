@@ -482,6 +482,7 @@ async def test_export_note_insight_default():
     assert "## 인사이트" in resp.text
     assert "---" not in resp.text          # insight 기본 → frontmatter 없음
     assert "X-Export-Chars" in resp.headers
+    assert resp.headers["X-Export-Chars"] == str(len(resp.text))
 
 
 @pytest.mark.asyncio

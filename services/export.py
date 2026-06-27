@@ -113,7 +113,7 @@ def _render_full(note: dict) -> str:
     project_name = note.get("project")
     lines = [
         "---",
-        f'title: "{note.get("title", "")}"',
+        f"title: {json.dumps(note.get('title', ''), ensure_ascii=False)}",
         f"type: {note.get('type', '')}",
         f"source: {note.get('source_url') or ''}",
         f"tags: {json.dumps(tags, ensure_ascii=False)}",
@@ -199,4 +199,5 @@ def _render_full(note: dict) -> str:
         _heading("## 탐구할 질문")
         for q in questions:
             lines.append(f"- {q}")
+    # 후행 개행 없음 — 저장 경로(.md)와 바이트 동일성 유지 (tests/test_storage_export_regression.py)
     return "\n".join(lines)
