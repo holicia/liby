@@ -1,7 +1,7 @@
 import json
 from openai import AsyncOpenAI
 from services.ai.base import AIProvider, SummaryResult
-from services.ai.claude import TIER2_PROMPT, TIER2_CODE_PROMPT, TIER3_PROMPT, CHAPTERS_PROMPT, DETAILED_PROMPT, TRANSLATE_CHAPTERS_PROMPT, SUMMARY_MERGE_PROMPT, _build_chapters, _build_sections, _build_paragraphs, _renumber_sections
+from services.ai.claude import TIER2_PROMPT, TIER3_PROMPT, CHAPTERS_PROMPT, DETAILED_PROMPT, TRANSLATE_CHAPTERS_PROMPT, SUMMARY_MERGE_PROMPT, _build_chapters, _build_sections, _build_paragraphs, _renumber_sections
 import config
 
 GPT_PRICING: dict[str, dict[str, float]] = {
@@ -62,7 +62,7 @@ class OpenAIProvider(AIProvider):
         if mode == "detailed":
             template = DETAILED_PROMPT
         else:
-            template = TIER2_CODE_PROMPT if source_type == "code" else TIER2_PROMPT
+            template = TIER2_PROMPT
         text_prefix = (
             f"[조각 정보] 이 입력은 영상의 일부입니다: {chunk_info}. "
             f"모든 sections/items/refs의 t는 반드시 이 범위 안의 [m:ss] 값을 그대로 사용하세요.\n\n"

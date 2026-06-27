@@ -1,38 +1,38 @@
 {% if note %}
-<div id="note-card-{{ note.id }}" class="note-card bg-[#F3F5F4] border border-[#E2E8E4] rounded-xl p-4 flex flex-col md:flex-row gap-2 md:gap-3 items-start hover:border-[#A8CBB2] hover:shadow-sm transition-all cursor-pointer dark:bg-gray-800 dark:border-gray-700">
-  <span class="flex-shrink-0 mt-0.5 bg-[#EAF4EE] text-[#1F6F4A] dark:bg-[#14291E] dark:text-[#34A66A] text-[10px] font-bold px-2 py-1 rounded border border-[#A8CBB2] dark:border-[#2D6B4A]">{{ note.type | upper }}</span>
-  <div class="w-full md:flex-1"
+<div id="note-card-{{ note.id }}" class="note-card bg-card border border-line-2 rounded-xl p-4 flex flex-col md:flex-row gap-3 md:gap-4 items-start hover:border-line-3 transition-all cursor-pointer">
+  <div class="w-full md:flex-1 min-w-0 flex flex-col gap-2"
        hx-get="/api/items/{{ note.id }}/detail"
        hx-target="#note-modal"
        hx-swap="innerHTML">
-    <div class="font-semibold text-[13px] text-[#1F2937] mb-1 dark:text-gray-100">{{ note.title }}</div>
-    <div class="text-[10px] text-gray-400 mb-2 flex items-center gap-2">
-      {{ note.created_at }}
-      · {{ note.ai_provider | capitalize }}
-      <span class="text-[9px] font-bold px-1.5 py-0.5 rounded
-        {% if note.summary_mode == 'detailed' %}bg-yellow-100 text-yellow-700{% else %}bg-blue-100 text-blue-700{% endif %}">
+    <div class="flex items-center gap-2.5 flex-wrap">
+      <span class="flex-shrink-0 font-mono font-semibold text-[10px] tracking-[0.08em] text-chip-ink bg-chip border border-chip-line px-[7px] py-1 rounded-[5px]">{{ note.type | upper }}</span>
+      <span class="font-semibold text-[16px] tracking-[-0.01em] text-ink leading-snug">{{ note.title }}</span>
+    </div>
+    <div class="text-[12px] text-muted flex items-center gap-2.5 flex-wrap">
+      <span>{{ note.created_at }} · {{ note.ai_provider | capitalize }}</span>
+      <span class="text-[11px] font-semibold text-brand bg-brand-tint border border-brand-line px-2 py-px rounded-full">
         {% if note.summary_mode == 'detailed' %}상세 정리{% else %}빠른 정리{% endif %}
       </span>
     </div>
     {% if note.summary %}
-    <p class="text-xs text-gray-600 leading-relaxed mb-2 line-clamp-2 dark:text-gray-400">{{ note.summary }}</p>
+    <p class="text-[13.5px] leading-relaxed text-body line-clamp-2 max-w-[660px]">{{ note.summary }}</p>
     {% endif %}
     <div class="flex items-center gap-1.5 flex-wrap">
       {% if note.tags %}
         {% set tag_list = note.tags if note.tags is not string else (note.tags | fromjson) %}
         {% for tag in tag_list[:3] %}
-        <span class="text-[10px] bg-[#EAF4EE] text-[#1F6F4A] dark:bg-[#14291E] dark:text-[#34A66A] px-2 py-0.5 rounded font-medium">{{ tag }}</span>
+        <span class="text-[11px] text-chip-ink bg-chip border border-chip-line px-2 py-[3px] rounded-md">{{ tag }}</span>
         {% endfor %}
       {% endif %}
       {% if note.topic %}
-      <span class="text-[10px] bg-[#EAF4EE] text-[#1F6F4A] dark:bg-[#14291E] dark:text-[#34A66A] border border-[#A8CBB2] dark:border-[#2D6B4A] px-2 py-0.5 rounded font-semibold">{{ note.topic }}</span>
+      <span class="text-[11px] text-brand bg-brand-tint border border-brand-line px-2 py-[3px] rounded-md">{{ note.topic }}</span>
       {% endif %}
-      <span class="ml-auto text-[10px] text-gray-400">${{ "%.3f"|format(note.api_cost_usd or 0) }}</span>
+      <span class="ml-auto font-mono text-[12px] text-muted-2">${{ "%.3f"|format(note.api_cost_usd or 0) }}</span>
     </div>
   </div>
-  <div class="hidden md:flex flex-col gap-1 flex-shrink-0">
+  <div class="hidden md:flex flex-col gap-1.5 flex-shrink-0 w-[108px]">
     <select name="project_id"
-            class="text-[10px] bg-white border border-[#E2E8E4] rounded px-1.5 py-1 text-gray-500 dark:bg-gray-700 dark:text-gray-300 max-w-[110px]"
+            class="text-[11.5px] bg-inset border border-line-3 rounded-[7px] px-2 py-1.5 text-ink-3 outline-none focus:border-brand"
             hx-post="/api/items/{{ note.id }}/project"
             hx-trigger="change"
             hx-target="closest .note-card"
@@ -43,19 +43,19 @@
       {% endfor %}
     </select>
     {% if note.summary_mode == 'quick' %}
-    <button class="text-[10px] bg-[#1F6F4A] text-white rounded px-2.5 py-1 font-semibold hover:opacity-90"
+    <button class="text-[12.5px] bg-brand-solid text-onbrand rounded-[7px] px-2.5 py-1.5 font-semibold hover:opacity-90 transition-opacity"
             hx-post="/api/items/{{ note.id }}/upgrade"
             hx-target="#queue-panel"
             hx-swap="beforeend">상세 정리</button>
     {% endif %}
-    <button class="text-[10px] bg-white border border-[#E2E8E4] rounded px-2.5 py-1 text-gray-500 hover:bg-[#EAF4EE] hover:text-[#1F6F4A] transition-colors dark:bg-gray-700"
+    <button class="text-[12px] bg-inset border border-line-3 rounded-[7px] px-2.5 py-1.5 text-ink-3 hover:text-brand hover:border-brand transition-colors"
             hx-post="/api/items/{{ note.id }}/open-md"
             hx-swap="none">.md 열기</button>
-    <button title="삭제" aria-label="삭제" class="text-[10px] bg-white border border-[#E2E8E4] rounded px-2.5 py-1 text-gray-400 hover:bg-red-50 hover:text-red-500 hover:border-red-200 transition-colors dark:bg-gray-700"
+    <button title="삭제" aria-label="삭제" class="text-[12px] bg-transparent border border-line-3 rounded-[7px] px-2.5 py-1.5 text-muted hover:bg-red-500/10 hover:text-red-400 hover:border-red-500/30 transition-colors"
             hx-delete="/api/items/{{ note.id }}"
             hx-confirm="이 노트를 삭제하시겠어요? .md 파일도 함께 사라집니다."
             hx-target="#note-card-{{ note.id }}"
-            hx-swap="outerHTML">🗑</button>
+            hx-swap="outerHTML">삭제</button>
   </div>
 </div>
 {% endif %}

@@ -8,7 +8,7 @@ from services.ai.base import AIProvider, SummaryResult
 from services.ai import chunking
 from services.ai import bridge_client
 from services.ai.claude import (
-    TIER2_PROMPT, TIER2_CODE_PROMPT, DETAILED_PROMPT, PAPER_PROMPT,
+    TIER2_PROMPT, DETAILED_PROMPT, PAPER_PROMPT,
     CHAPTERS_PROMPT, TRANSLATE_CHAPTERS_PROMPT,
 )
 
@@ -62,7 +62,7 @@ class BridgeProvider(AIProvider):
         if mode == "detailed":
             template = DETAILED_PROMPT
         else:
-            template = TIER2_CODE_PROMPT if source_type == "code" else TIER2_PROMPT
+            template = TIER2_PROMPT
         text_prefix = (
             f"[조각 정보] 이 입력은 영상의 일부입니다: {chunk_info}. "
             f"모든 sections/items/refs의 t는 반드시 이 범위 안의 [m:ss] 값을 그대로 사용하세요.\n\n"

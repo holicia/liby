@@ -1,5 +1,4 @@
 import asyncio
-import base64
 import json
 import re
 import urllib.request
@@ -189,66 +188,6 @@ def _fetch_youtube_title_sync(url: str) -> str | None:
 
 async def youtube_title(url: str) -> str | None:
     return await asyncio.get_running_loop().run_in_executor(None, _fetch_youtube_title_sync, url)
-
-
-def _github_api(path: str) -> dict:
-    url = f"https://api.github.com{path}"
-    req = urllib.request.Request(
-        url,
-        headers={"Accept": "application/vnd.github+json", "User-Agent": "liby/1.0"},
-    )
-    with urllib.request.urlopen(req, timeout=15) as r:
-        return json.loads(r.read())
-
-
-def _fetch_github_sync(url: str) -> tuple[str, str]:
-    m = re.match(r"https?://github\.com/([^/]+)/([^/?\s#]+)", url)
-    if not m:
-        raise ValueError(f"GitHub URL 형식이 올바르지 않습니다: {url}")
-    owner, repo = m.group(1), m.group(2).removesuffix(".git")
-
-    meta = _github_api(f"/repos/{owner}/{repo}")
-
-    try:
-        readme_data = _github_api(f"/repos/{owner}/{repo}/readme")
-        readme = base64.b64decode(readme_data["content"]).decode("utf-8", errors="ignore")[:8000]
-    except Exception:
-        readme = "(README 없음)"
-
-    try:
-        tree_data = _github_api(f"/repos/{owner}/{repo}/git/trees/HEAD?recursive=1")
-        files = [t["path"] for t in tree_data.get("tree", []) if t["type"] == "blob"]
-    except Exception:
-        files = []
-
-    KEY_FILES = ["requirements.txt", "pyproject.toml", "package.json", "Cargo.toml", "go.mod", "setup.py"]
-    key_contents = []
-    for kf in KEY_FILES:
-        if kf in files:
-            try:
-                fd = _github_api(f"/repos/{owner}/{repo}/contents/{kf}")
-                content = base64.b64decode(fd["content"]).decode("utf-8", errors="ignore")[:2000]
-                key_contents.append(f"=== {kf} ===\n{content}")
-            except Exception:
-                pass
-
-    parts = [
-        f"# {owner}/{repo}",
-        f"설명: {meta.get('description') or '없음'}",
-        f"주 언어: {meta.get('language') or '미분류'}",
-        f"토픽: {', '.join(meta.get('topics', []) or [])}",
-        f"스타: {meta.get('stargazers_count', 0)}",
-        f"\n## README\n{readme}",
-        f"\n## 파일 구조 ({len(files)}개)\n" + "\n".join(files[:80]),
-    ]
-    if key_contents:
-        parts.append("\n## 주요 설정 파일\n" + "\n\n".join(key_contents))
-
-    return "\n".join(parts), f"{owner}/{repo}"
-
-
-async def extract_github_repo(url: str) -> tuple[str, str]:
-    return await asyncio.get_event_loop().run_in_executor(None, _fetch_github_sync, url)
 
 
 async def extract_pdf(file_path: str) -> str:

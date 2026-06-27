@@ -26,16 +26,14 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="liby", lifespan=lifespan)
 
-from routers import youtube, pdf, items, settings, code, tasks, text, projects, markdown, bot
+from routers import youtube, pdf, items, settings, tasks, text, projects, bot
 app.include_router(youtube.router)
 app.include_router(pdf.router)
 app.include_router(items.router)
 app.include_router(settings.router)
-app.include_router(code.router)
 app.include_router(tasks.router)
 app.include_router(text.router)
 app.include_router(projects.router)
-app.include_router(markdown.router)
 app.include_router(bot.router)
 
 os.makedirs(config.VAULT_PATH, exist_ok=True)
@@ -43,7 +41,7 @@ app.mount("/vault", StaticFiles(directory=config.VAULT_PATH), name="vault")
 
 @app.get("/partials/input/{tab}")
 async def get_input_partial(request: Request, tab: str) -> HTMLResponse:
-    valid_tabs = {"youtube", "pdf", "code", "text", "markdown"}
+    valid_tabs = {"youtube", "pdf", "text"}
     if tab not in valid_tabs:
         tab = "youtube"
     return templates.TemplateResponse(

@@ -3,25 +3,59 @@
 <head>
   <meta charset="UTF-8">
   <title>API 사용 현황 — liby</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>tailwind.config = { darkMode: 'class' }</script>
   <script>
-    // 부모 페이지의 dark 클래스 inherit (target=_blank 새 탭이면 localStorage 사용)
-    (function () {
-      try {
-        if (localStorage.getItem('theme') === 'dark') {
-          document.documentElement.classList.add('dark');
-        }
-      } catch (e) {}
-    })();
+    (function () { try { document.documentElement.classList.toggle('dark', localStorage.getItem('theme') !== 'light'); } catch (e) {} })();
   </script>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: { extend: {
+        fontFamily: { sans: ['"Pretendard Variable"', 'Pretendard', '-apple-system', 'system-ui', '"Segoe UI"', 'sans-serif'], mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'] },
+        colors: {
+          surface: 'var(--c-surface)', 'surface-2': 'var(--c-surface-2)', topbar: 'var(--c-topbar)',
+          card: 'var(--c-card)', inset: 'var(--c-inset)', panel: 'var(--c-panel)',
+          line: 'var(--c-line)', 'line-2': 'var(--c-line-2)', 'line-3': 'var(--c-line-3)',
+          brand: 'var(--c-brand)', 'brand-solid': 'var(--c-brand-solid)', 'brand-tint': 'var(--c-brand-tint)', 'brand-line': 'var(--c-brand-line)',
+          ink: 'var(--c-ink)', 'ink-2': 'var(--c-ink-2)', 'ink-3': 'var(--c-ink-3)',
+          body: 'var(--c-body)', muted: 'var(--c-muted)', 'muted-2': 'var(--c-muted-2)',
+          chip: 'var(--c-chip)', 'chip-line': 'var(--c-chip-line)', 'chip-ink': 'var(--c-chip-ink)', onbrand: 'var(--c-onbrand)',
+        },
+      } },
+    };
+  </script>
+  <style>
+    :root {
+      --c-surface:#ffffff; --c-surface-2:#ffffff; --c-topbar:#ffffff; --c-card:#f3f5f4; --c-inset:#ffffff; --c-panel:#eaf4ee;
+      --c-line:#e2e8e4; --c-line-2:#e2e8e4; --c-line-3:#e2e8e4;
+      --c-brand:#1f6f4a; --c-brand-solid:#1f6f4a; --c-brand-tint:#eaf4ee; --c-brand-line:#a8cbb2;
+      --c-ink:#1f2937; --c-ink-2:#374151; --c-ink-3:#4b5563; --c-body:#4b5563; --c-muted:#6b7280; --c-muted-2:#9ca3af;
+      --c-chip:#f3f5f4; --c-chip-line:#e2e8e4; --c-chip-ink:#6b7280; --c-onbrand:#ffffff; --c-scroll:#cbd5d1;
+    }
+    .dark {
+      color-scheme: dark;
+      --c-surface:#0c0e10; --c-surface-2:#101316; --c-topbar:#0e1114; --c-card:#15181c; --c-inset:#0b0d10; --c-panel:#15181c;
+      --c-line:#1c2025; --c-line-2:#23262b; --c-line-3:#262b31;
+      --c-brand:#57d493; --c-brand-solid:#2ca362; --c-brand-tint:rgba(69,207,133,.10); --c-brand-line:rgba(69,207,133,.22);
+      --c-ink:#eef0f2; --c-ink-2:#e8eaed; --c-ink-3:#c4c9cf; --c-body:#9aa0a8; --c-muted:#7e858e; --c-muted-2:#5c636c;
+      --c-chip:#1b1f24; --c-chip-line:#262b31; --c-chip-ink:#9097a0; --c-onbrand:#ffffff; --c-scroll:#262b31;
+    }
+    body { background: var(--c-surface); color: var(--c-body);
+      font-family: "Pretendard Variable", Pretendard, -apple-system, system-ui, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+    *::-webkit-scrollbar { width: 9px; height: 9px; }
+    *::-webkit-scrollbar-thumb { background: var(--c-scroll); border-radius: 8px; }
+    *::-webkit-scrollbar-track { background: transparent; }
+  </style>
 </head>
-<body class="bg-white dark:bg-gray-900 text-gray-800 dark:text-gray-100">
+<body class="bg-surface text-body">
 
-<header class="border-b border-[#E2E8E4] dark:border-gray-700 px-5 py-3 flex items-center gap-3">
-  <a href="/" class="text-[#1F6F4A] dark:text-[#34A66A] font-bold">📚 liby</a>
-  <span class="text-gray-400 text-sm">/</span>
-  <h1 class="text-sm font-semibold text-gray-700 dark:text-gray-200">API 사용 현황</h1>
+<header class="border-b border-line bg-topbar px-5 py-3.5 flex items-center gap-3">
+  <a href="/" class="text-ink font-bold">📚 liby</a>
+  <span class="text-line-3 text-sm">/</span>
+  <h1 class="text-sm font-medium text-ink-3">API 사용 현황</h1>
 </header>
 
 <div class="p-4 max-w-screen-lg mx-auto space-y-6">
@@ -34,22 +68,22 @@
     ] %}
     {% set pct = [((cost / (limit or 1)) * 100) | int, 100] | min %}
     {% set status = "초과" if pct >= 100 else ("임박" if pct >= 80 else "정상") %}
-    <div class="border border-[#E2E8E4] dark:border-gray-700 rounded-lg p-4 bg-white dark:bg-gray-800">
+    <div class="border border-line-2 rounded-xl p-4 bg-card">
       <div class="flex items-center justify-between mb-2">
         <div class="flex items-center gap-2">
           <span class="w-3 h-3 rounded-full" style="background:{{ color }}"></span>
-          <span class="text-sm font-semibold dark:text-gray-100">{{ name }}</span>
+          <span class="text-sm font-semibold text-ink-3">{{ name }}</span>
           <span class="text-[10px] font-bold px-1.5 py-0.5 rounded
-            {% if status == '정상' %}bg-[#EAF4EE] text-[#1F6F4A] dark:bg-[#14291E] dark:text-[#34A66A]
-            {% elif status == '임박' %}bg-yellow-100 text-yellow-700 dark:bg-yellow-900/40 dark:text-yellow-400
-            {% else %}bg-red-100 text-red-600 dark:bg-red-900/40 dark:text-red-400{% endif %}">{{ status }}</span>
+            {% if status == '정상' %}text-brand bg-brand-tint border border-brand-line
+            {% elif status == '임박' %}bg-yellow-500/15 text-yellow-400
+            {% else %}bg-red-500/15 text-red-400{% endif %}">{{ status }}</span>
         </div>
         <div>
-          <span class="text-base font-bold dark:text-gray-100">${{ "%.3f"|format(cost) }}</span>
-          <span class="text-xs text-gray-400">/ ${{ "%.2f"|format(limit) }}</span>
+          <span class="text-base font-bold font-mono text-ink-3">${{ "%.3f"|format(cost) }}</span>
+          <span class="text-xs text-muted-2">/ ${{ "%.2f"|format(limit) }}</span>
         </div>
       </div>
-      <div class="bg-[#E2E8E4] dark:bg-gray-700 rounded h-2 overflow-hidden">
+      <div class="bg-line rounded h-2 overflow-hidden">
         <div class="h-full rounded" style="width:{{ pct }}%; background:{{ color }}; opacity:.85;"></div>
       </div>
     </div>
@@ -62,16 +96,16 @@
       ("Claude CLI", claude_cli_count, "#3B82F6"),
       ("Codex CLI",  codex_cli_count,  "#F97316")
     ] %}
-    <div class="border border-[#E2E8E4] dark:border-gray-700 rounded-lg p-4 bg-white dark:bg-gray-800">
+    <div class="border border-line-2 rounded-xl p-4 bg-card">
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
           <span class="w-3 h-3 rounded-full" style="background:{{ color }}"></span>
-          <span class="text-sm font-semibold dark:text-gray-100">{{ name }}</span>
-          <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#EAF4EE] text-[#1F6F4A] dark:bg-[#14291E] dark:text-[#34A66A]">구독</span>
+          <span class="text-sm font-semibold text-ink-3">{{ name }}</span>
+          <span class="text-[10px] font-bold px-1.5 py-0.5 rounded text-brand bg-brand-tint border border-brand-line">구독</span>
         </div>
         <div>
-          <span class="text-base font-bold dark:text-gray-100">{{ count }}회</span>
-          <span class="text-xs text-gray-400">/ 이번 달</span>
+          <span class="text-base font-bold font-mono text-ink-3">{{ count }}회</span>
+          <span class="text-xs text-muted-2">/ 이번 달</span>
         </div>
       </div>
     </div>
@@ -80,15 +114,15 @@
 
   <!-- 일별 차트 -->
   <section>
-    <h2 class="text-[11px] font-bold uppercase tracking-widest text-[#1F6F4A] dark:text-[#34A66A] mb-2">최근 30일 (일별)</h2>
-    <div class="border border-[#E2E8E4] dark:border-gray-700 rounded-lg p-3 bg-white dark:bg-gray-800">
+    <h2 class="text-[11px] font-bold uppercase tracking-widest text-brand mb-2">최근 30일 (일별)</h2>
+    <div class="border border-line-2 rounded-xl p-3 bg-card">
       <div class="flex items-end gap-1 h-32">
         {% for d in daily %}
         {% set claude_h = (d.claude / (daily_max or 1) * 100) | round(2) %}
         {% set gpt_h = (d.gpt / (daily_max or 1) * 100) | round(2) %}
         {% set claude_cli_h = (d.claude_cli / (daily_max or 1) * 100) | round(2) %}
         {% set codex_cli_h = (d.codex_cli / (daily_max or 1) * 100) | round(2) %}
-        <div class="flex-1 flex flex-col-reverse min-w-[6px] rounded-t overflow-hidden bg-gray-100 dark:bg-gray-700/40 group relative"
+        <div class="flex-1 flex flex-col-reverse min-w-[6px] rounded-t overflow-hidden bg-line group relative"
              title="{{ d.date }} · Claude ${{ '%.4f'|format(d.claude) }} · GPT ${{ '%.4f'|format(d.gpt) }} · Claude CLI ${{ '%.4f'|format(d.claude_cli) }} · Codex CLI ${{ '%.4f'|format(d.codex_cli) }} · 합계 ${{ '%.4f'|format(d.total) }}">
           {% if d.claude > 0 %}<div style="height: {{ claude_h }}%; background: #8B5CF6;"></div>{% endif %}
           {% if d.gpt > 0 %}<div style="height: {{ gpt_h }}%; background: #22C55E;"></div>{% endif %}
@@ -97,9 +131,9 @@
         </div>
         {% endfor %}
       </div>
-      <div class="flex justify-between text-[10px] text-gray-400 mt-1">
+      <div class="flex justify-between text-[10px] text-muted-2 mt-1">
         <span>{{ daily[0].date if daily else '' }}</span>
-        <span class="text-gray-500 dark:text-gray-300">최댓값 ${{ "%.3f"|format(daily_max) }}</span>
+        <span class="text-muted">최댓값 ${{ "%.3f"|format(daily_max) }}</span>
         <span>{{ daily[-1].date if daily else '' }}</span>
       </div>
     </div>
@@ -107,8 +141,8 @@
 
   <!-- 월별 차트 -->
   <section>
-    <h2 class="text-[11px] font-bold uppercase tracking-widest text-[#1F6F4A] dark:text-[#34A66A] mb-2">최근 12개월 (월별)</h2>
-    <div class="border border-[#E2E8E4] dark:border-gray-700 rounded-lg p-3 bg-white dark:bg-gray-800">
+    <h2 class="text-[11px] font-bold uppercase tracking-widest text-brand mb-2">최근 12개월 (월별)</h2>
+    <div class="border border-line-2 rounded-xl p-3 bg-card">
       <div class="flex items-end gap-2 h-32">
         {% for m in monthly %}
         {% set claude_h = (m.claude / (monthly_max or 1) * 100) | round(2) %}
@@ -116,26 +150,26 @@
         {% set claude_cli_h = (m.claude_cli / (monthly_max or 1) * 100) | round(2) %}
         {% set codex_cli_h = (m.codex_cli / (monthly_max or 1) * 100) | round(2) %}
         <div class="flex-1 flex flex-col items-center">
-          <div class="w-full flex-1 flex flex-col-reverse rounded-t overflow-hidden bg-gray-100 dark:bg-gray-700/40"
+          <div class="w-full flex-1 flex flex-col-reverse rounded-t overflow-hidden bg-line"
                title="{{ m.month }} · Claude ${{ '%.4f'|format(m.claude) }} · GPT ${{ '%.4f'|format(m.gpt) }} · Claude CLI ${{ '%.4f'|format(m.claude_cli) }} · Codex CLI ${{ '%.4f'|format(m.codex_cli) }} · 합계 ${{ '%.4f'|format(m.total) }}">
             {% if m.claude > 0 %}<div style="height: {{ claude_h }}%; background: #8B5CF6;"></div>{% endif %}
             {% if m.gpt > 0 %}<div style="height: {{ gpt_h }}%; background: #22C55E;"></div>{% endif %}
             {% if m.claude_cli > 0 %}<div style="height: {{ claude_cli_h }}%; background: #3B82F6;"></div>{% endif %}
             {% if m.codex_cli > 0 %}<div style="height: {{ codex_cli_h }}%; background: #F97316;"></div>{% endif %}
           </div>
-          <span class="text-[9px] text-gray-400 mt-1 font-mono">{{ m.month[-2:] }}</span>
+          <span class="text-[9px] text-muted-2 mt-1 font-mono">{{ m.month[-2:] }}</span>
         </div>
         {% endfor %}
       </div>
-      <div class="flex justify-between items-center text-[10px] text-gray-400 mt-1">
+      <div class="flex justify-between items-center text-[10px] text-muted-2 mt-1">
         <span>{{ monthly[0].month if monthly else '' }} ~ {{ monthly[-1].month if monthly else '' }}</span>
-        <span class="text-gray-500 dark:text-gray-300">최댓값 ${{ "%.3f"|format(monthly_max) }}</span>
+        <span class="text-muted">최댓값 ${{ "%.3f"|format(monthly_max) }}</span>
       </div>
     </div>
   </section>
 
   <!-- 범례 -->
-  <div class="flex items-center gap-4 text-[11px] text-gray-600 dark:text-gray-300 flex-wrap">
+  <div class="flex items-center gap-4 text-[11px] text-body flex-wrap">
     <div class="flex items-center gap-1"><span class="w-3 h-3 rounded" style="background:#8B5CF6"></span> Claude API</div>
     <div class="flex items-center gap-1"><span class="w-3 h-3 rounded" style="background:#22C55E"></span> GPT API</div>
     <div class="flex items-center gap-1"><span class="w-3 h-3 rounded" style="background:#3B82F6"></span> Claude CLI</div>
@@ -144,11 +178,11 @@
 
   <!-- 최근 호출 표 -->
   <section>
-    <h2 class="text-[11px] font-bold uppercase tracking-widest text-[#1F6F4A] dark:text-[#34A66A] mb-2">최근 호출 (최대 100건)</h2>
+    <h2 class="text-[11px] font-bold uppercase tracking-widest text-brand mb-2">최근 호출 (최대 100건)</h2>
     {% if rows %}
-    <div class="overflow-x-auto border border-[#E2E8E4] dark:border-gray-700 rounded-lg">
+    <div class="overflow-x-auto border border-line-2 rounded-xl">
       <table class="w-full text-sm">
-        <thead class="bg-[#F3F5F4] dark:bg-gray-800 text-[11px] text-gray-500 dark:text-gray-400 uppercase">
+        <thead class="bg-card text-[11px] text-muted-2 uppercase">
           <tr>
             <th class="text-left px-3 py-2 font-semibold">일시 (KST)</th>
             <th class="text-left px-3 py-2 font-semibold">노트</th>
@@ -157,28 +191,28 @@
             <th class="text-right px-3 py-2 font-semibold">Cost</th>
           </tr>
         </thead>
-        <tbody class="bg-white dark:bg-gray-900">
+        <tbody class="bg-surface-2">
           {% for r in rows %}
-          <tr class="border-t border-[#E2E8E4] dark:border-gray-700 text-[12px] hover:bg-[#F9FAFA] dark:hover:bg-gray-800/60">
-            <td class="px-3 py-1.5 text-gray-500 dark:text-gray-400 font-mono whitespace-nowrap">{{ r.recorded_at_kst }}</td>
-            <td class="px-3 py-1.5 text-gray-700 dark:text-gray-200">
+          <tr class="border-t border-line text-[12px] hover:bg-card">
+            <td class="px-3 py-1.5 text-muted font-mono whitespace-nowrap">{{ r.recorded_at_kst }}</td>
+            <td class="px-3 py-1.5 text-ink-3">
               {% if r.note_title %}
-              <span class="text-[10px] bg-[#EAF4EE] text-[#1F6F4A] dark:bg-[#14291E] dark:text-[#34A66A] px-1.5 py-0.5 rounded font-bold mr-1">{{ (r.note_type or '?')|upper }}</span>
+              <span class="text-[10px] text-brand bg-brand-tint border border-brand-line px-1.5 py-0.5 rounded font-bold mr-1">{{ (r.note_type or '?')|upper }}</span>
               {{ r.note_title }}
               {% else %}
-              <span class="text-gray-400 dark:text-gray-500">(삭제된 노트)</span>
+              <span class="text-muted-2">(삭제된 노트)</span>
               {% endif %}
             </td>
-            <td class="px-3 py-1.5 text-gray-700 dark:text-gray-300">{{ r.provider }}</td>
-            <td class="px-3 py-1.5 text-gray-500 dark:text-gray-400 font-mono">{{ r.model or '-' }}</td>
-            <td class="px-3 py-1.5 text-right font-mono text-gray-700 dark:text-gray-200">${{ "%.4f"|format(r.cost_usd or 0) }}</td>
+            <td class="px-3 py-1.5 text-ink-3">{{ r.provider }}</td>
+            <td class="px-3 py-1.5 text-muted font-mono">{{ r.model or '-' }}</td>
+            <td class="px-3 py-1.5 text-right font-mono text-ink-3">${{ "%.4f"|format(r.cost_usd or 0) }}</td>
           </tr>
           {% endfor %}
         </tbody>
       </table>
     </div>
     {% else %}
-    <p class="text-gray-400 text-sm">아직 호출 기록이 없습니다.</p>
+    <p class="text-muted text-sm">아직 호출 기록이 없습니다.</p>
     {% endif %}
   </section>
 </div>

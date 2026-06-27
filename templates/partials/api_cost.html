@@ -1,58 +1,56 @@
-<div class="border-t border-[#E2E8E4] p-3 dark:border-gray-700">
-  <div class="flex justify-between items-center mb-2">
-    <span class="text-[10px] font-bold uppercase tracking-widest text-gray-400">API 사용 현황</span>
-    <a href="/api/settings/usage" target="_blank" class="text-[10px] text-[#1F6F4A] hover:underline">상세</a>
+<div class="border-t border-line p-3.5 pt-4">
+  <div class="flex justify-between items-center mb-3">
+    <span class="text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-2">API 사용 현황</span>
+    <a href="/api/settings/usage" target="_blank" class="text-[11.5px] text-brand hover:underline">상세</a>
   </div>
 
   {% for name, cost, limit, color in [
-    ("Claude", claude_cost, claude_limit, "#8B5CF6"),
-    ("GPT",    gpt_cost,   gpt_limit,    "#22C55E")
+    ("Claude", claude_cost, claude_limit, "#45cf85"),
+    ("GPT",    gpt_cost,   gpt_limit,    "#45cf85")
   ] %}
   {% set pct = [((cost / (limit or 1)) * 100) | int, 100] | min %}
   {% set status = "초과" if pct >= 100 else ("임박" if pct >= 80 else "정상") %}
-  <div class="mb-2">
-    <div class="flex justify-between items-center mb-1">
-      <div class="flex items-center gap-1.5">
-        <span class="w-2 h-2 rounded-full" style="background:{{ color }}"></span>
-        <span class="text-[11px] font-semibold text-[#1F2937] dark:text-gray-200">{{ name }}</span>
-        <span class="text-[9px] font-bold px-1.5 py-0.5 rounded
-          {% if status == '정상' %}bg-[#EAF4EE] text-[#1F6F4A]
-          {% elif status == '임박' %}bg-yellow-100 text-yellow-700
-          {% else %}bg-red-100 text-red-600{% endif %}">{{ status }}</span>
+  <div class="mb-3">
+    <div class="flex justify-between items-center mb-1.5">
+      <div class="flex items-center gap-2">
+        <span class="w-[7px] h-[7px] rounded-full" style="background:{{ color }}"></span>
+        <span class="text-[12.5px] text-ink-3">{{ name }}</span>
+        <span class="text-[10px] font-semibold px-1.5 py-px rounded-[5px]
+          {% if status == '정상' %}text-brand bg-brand-tint
+          {% elif status == '임박' %}bg-yellow-500/15 text-yellow-400
+          {% else %}bg-red-500/15 text-red-400{% endif %}">{{ status }}</span>
       </div>
-      <div>
-        <span class="text-[12px] font-bold text-[#1F2937] dark:text-gray-200" title="${{ "%.4f"|format(cost) }}">${{ "%.3f"|format(cost) }}</span>
-        <span class="text-[10px] text-gray-400"> / ${{ "%.2f"|format(limit) }}</span>
+      <div class="font-mono text-[11px]" title="${{ "%.4f"|format(cost) }}">
+        <span class="text-muted">${{ "%.3f"|format(cost) }}</span><span class="text-muted-2"> / ${{ "%.2f"|format(limit) }}</span>
       </div>
     </div>
-    <div class="bg-[#E2E8E4] rounded h-1 overflow-hidden dark:bg-gray-700">
-      <div class="h-full rounded" style="width:{{ pct }}%; background:{{ color }}; opacity:.75;"></div>
+    <div class="bg-line rounded h-1 overflow-hidden">
+      <div class="h-full rounded" style="width:{{ pct }}%; background:{{ color }};"></div>
     </div>
   </div>
   {% endfor %}
 
-  <div class="space-y-1 mb-2 pt-2 border-t border-[#E2E8E4] dark:border-gray-700">
+  <div class="flex flex-col gap-2 mb-3 pt-3.5 border-t border-line">
     {% for name, count, color in [
-      ("Claude CLI", claude_cli_count, "#3B82F6"),
-      ("Codex CLI",  codex_cli_count,  "#F97316")
+      ("Claude CLI", claude_cli_count, "#45cf85"),
+      ("Codex CLI",  codex_cli_count,  "#45cf85")
     ] %}
-    <div class="flex justify-between items-center text-[11px]">
-      <div class="flex items-center gap-1.5">
-        <span class="w-2 h-2 rounded-full" style="background:{{ color }}"></span>
-        <span class="font-semibold text-[#1F2937] dark:text-gray-200">{{ name }}</span>
-        <span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-[#EAF4EE] text-[#1F6F4A] dark:bg-[#14291E] dark:text-[#34A66A]">구독</span>
+    <div class="flex justify-between items-center">
+      <div class="flex items-center gap-2">
+        <span class="w-[7px] h-[7px] rounded-full" style="background:{{ color }}"></span>
+        <span class="text-[12.5px] text-ink-3">{{ name }}</span>
+        <span class="text-[10px] text-muted border border-line-3 px-1.5 py-px rounded-[5px]">구독</span>
       </div>
-      <span class="text-[12px] font-bold text-[#1F2937] dark:text-gray-200">{{ count }}회</span>
+      <span class="font-mono text-[11.5px] text-muted">{{ count }}회</span>
     </div>
     {% endfor %}
   </div>
 
-  <div class="pt-2 border-t border-[#E2E8E4] space-y-1 dark:border-gray-700">
+  <div class="pt-3 border-t border-line flex flex-col gap-1">
     {% for num, label, active in [(1,"Claude Code CLI",True),(2,"Codex CLI",True),(3,"Anthropic / OpenAI API",False)] %}
-    <div class="flex items-center gap-1.5 text-[10px] text-gray-400">
-      <span class="w-3.5 h-3.5 rounded-full border flex items-center justify-center text-[8px] font-bold
-        {% if active %}bg-[#1F6F4A] text-white border-[#1F6F4A]{% else %}border-gray-300 text-gray-400{% endif %}">{{ num }}</span>
-      <span class="{% if active %}text-[#1F6F4A] font-semibold{% endif %}">{{ label }}</span>
+    <div class="flex items-center gap-1.5 text-[11px] {% if active %}text-muted{% else %}text-muted-2{% endif %}">
+      <span>{{ "①②③"[num-1] }}</span>
+      <span>{{ label }}</span>
     </div>
     {% endfor %}
   </div>

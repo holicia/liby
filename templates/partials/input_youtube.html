@@ -2,13 +2,13 @@
 <form hx-post="/api/youtube" hx-target="#queue-panel" hx-swap="beforeend" hx-include="#current-project" class="flex flex-col md:flex-row gap-2 md:items-center">
   <input name="url" type="url" required
          placeholder="YouTube URL을 입력하세요 (예: https://youtube.com/watch?v=...)"
-         class="md:flex-1 bg-white border border-[#E2E8E4] rounded-lg px-4 py-2.5 text-sm text-gray-700 outline-none focus:border-[#1F6F4A] dark:bg-gray-800 dark:text-gray-200">
+         class="md:flex-1 bg-inset border border-line-3 rounded-[9px] px-4 py-2.5 text-sm text-ink-3 placeholder:text-muted-2 outline-none focus:border-brand">
   {{ provider_select(default_provider | default("claude")) }}
-  <select name="mode" class="bg-white border border-[#E2E8E4] rounded-lg px-3 py-2.5 text-xs text-gray-500 dark:bg-gray-800">
+  <select name="mode" class="bg-inset border border-line-3 rounded-[9px] px-3 py-2.5 text-[13px] text-ink-3 outline-none focus:border-brand">
     <option value="quick">빠른 정리</option>
     <option value="detailed">상세 정리</option>
   </select>
-  <button type="submit" class="bg-[#1F6F4A] text-white rounded-lg px-5 py-2.5 text-xs font-semibold hover:opacity-90 transition-opacity whitespace-nowrap">
+  <button type="submit" class="bg-brand-solid text-onbrand rounded-[9px] px-5 py-2.5 text-sm font-semibold hover:opacity-90 transition-opacity whitespace-nowrap">
     분석하기
   </button>
 </form>

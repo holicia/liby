@@ -1,29 +1,80 @@
 <!DOCTYPE html>
-<html lang="ko" data-theme="light">
+<html lang="ko" data-theme="dark" class="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>{% block title %}liby{% endblock %}</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<script>tailwind.config = { darkMode: 'class' }</script>
 <script>
-  // FOUC 방지: 저장된 테마를 head에서 즉시 적용
+  // FOUC 방지: 저장된 테마를 head에서 즉시 적용. 기본값 = 다크 리디자인.
   (function () {
     try {
-      if (localStorage.getItem('theme') === 'dark') {
-        document.documentElement.classList.add('dark');
-        document.documentElement.setAttribute('data-theme', 'dark');
-      }
+      var t = localStorage.getItem('theme');
+      var dark = t !== 'light'; // 미지정 시 다크 기본
+      document.documentElement.classList.toggle('dark', dark);
+      document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
     } catch (e) {}
   })();
+</script>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.css">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    darkMode: 'class',
+    theme: {
+      extend: {
+        fontFamily: {
+          sans: ['"Pretendard Variable"', 'Pretendard', '-apple-system', 'system-ui', '"Segoe UI"', 'sans-serif'],
+          mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
+        },
+        colors: {
+          // 시맨틱 토큰 — CSS 변수로 라이트/다크 자동 전환 (다크 = 리디자인 스펙)
+          surface: 'var(--c-surface)', 'surface-2': 'var(--c-surface-2)', topbar: 'var(--c-topbar)',
+          card: 'var(--c-card)', inset: 'var(--c-inset)', panel: 'var(--c-panel)',
+          line: 'var(--c-line)', 'line-2': 'var(--c-line-2)', 'line-3': 'var(--c-line-3)',
+          brand: 'var(--c-brand)', 'brand-solid': 'var(--c-brand-solid)',
+          'brand-tint': 'var(--c-brand-tint)', 'brand-line': 'var(--c-brand-line)',
+          ink: 'var(--c-ink)', 'ink-2': 'var(--c-ink-2)', 'ink-3': 'var(--c-ink-3)',
+          body: 'var(--c-body)', muted: 'var(--c-muted)', 'muted-2': 'var(--c-muted-2)',
+          chip: 'var(--c-chip)', 'chip-line': 'var(--c-chip-line)', 'chip-ink': 'var(--c-chip-ink)',
+          onbrand: 'var(--c-onbrand)',
+        },
+      },
+    },
+  };
 </script>
 <script src="https://unpkg.com/htmx.org@1.9.12"></script>
 <script src="https://www.youtube.com/iframe_api"></script>
 <style>
-  :root { --green:#1F6F4A; --sage:#A8CBB2; --sage-light:#EAF4EE; --border:#E2E8E4; --sub:#F3F5F4; }
-  [data-theme="dark"] { --green:#34A66A; --sage:#2D6B4A; --sage-light:#14291E; --border:#2D3748; --sub:#1F2937; }
-  body { background: white; }
-  [data-theme="dark"] body { background: #111827; color: #F9FAFB; }
+  :root {
+    --c-surface:#ffffff; --c-surface-2:#ffffff; --c-topbar:#ffffff; --c-card:#f3f5f4; --c-inset:#ffffff; --c-panel:#eaf4ee;
+    --c-line:#e2e8e4; --c-line-2:#e2e8e4; --c-line-3:#e2e8e4;
+    --c-brand:#1f6f4a; --c-brand-solid:#1f6f4a; --c-brand-tint:#eaf4ee; --c-brand-line:#a8cbb2;
+    --c-ink:#1f2937; --c-ink-2:#374151; --c-ink-3:#4b5563; --c-body:#4b5563; --c-muted:#6b7280; --c-muted-2:#9ca3af;
+    --c-chip:#f3f5f4; --c-chip-line:#e2e8e4; --c-chip-ink:#6b7280; --c-onbrand:#ffffff;
+    --c-scroll:#cbd5d1;
+  }
+  .dark {
+    color-scheme: dark;
+    /* liby 다크 리디자인 — 중성 그레이 + 그린 액센트, 고밀도 */
+    --c-surface:#0c0e10; --c-surface-2:#101316; --c-topbar:#0e1114; --c-card:#15181c; --c-inset:#0b0d10; --c-panel:#15181c;
+    --c-line:#1c2025; --c-line-2:#23262b; --c-line-3:#262b31;
+    --c-brand:#57d493; --c-brand-solid:#2ca362; --c-brand-tint:rgba(69,207,133,.10); --c-brand-line:rgba(69,207,133,.22);
+    --c-ink:#eef0f2; --c-ink-2:#e8eaed; --c-ink-3:#c4c9cf; --c-body:#9aa0a8; --c-muted:#7e858e; --c-muted-2:#5c636c;
+    --c-chip:#1b1f24; --c-chip-line:#262b31; --c-chip-ink:#9097a0; --c-onbrand:#ffffff;
+    --c-scroll:#262b31;
+  }
+  body {
+    background: var(--c-surface); color: var(--c-body);
+    font-family: "Pretendard Variable", Pretendard, -apple-system, system-ui, "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+  }
+  /* 얇은 스크롤바 (다크에서 과한 명도 대비 방지) */
+  *::-webkit-scrollbar { width: 9px; height: 9px; }
+  *::-webkit-scrollbar-thumb { background: var(--c-scroll); border-radius: 8px; }
+  *::-webkit-scrollbar-track { background: transparent; }
+  /* 네이티브 드롭다운 옵션 가독성 */
+  .dark select option { background: var(--c-inset); color: var(--c-ink-3); }
   /* 모바일 주소창(동적 툴바) 대응: 100vh 대신 동적 뷰포트 높이로 상단 가림 방지 */
   .dvh-screen { height: 100vh; height: 100dvh; }
   /* iOS Safari: 16px 미만 폼 컨트롤 포커스 시 자동 확대 → 모바일에서 16px로 막음 */
@@ -32,17 +83,22 @@
   }
 </style>
 </head>
-<body class="text-[#1F2937] dark:text-gray-100 dvh-screen overflow-hidden flex flex-col">
+<body class="text-body dvh-screen overflow-hidden flex flex-col">
 
 <!-- NAVBAR -->
-<nav class="sticky top-0 z-10 bg-white border-b border-[#E2E8E4] flex items-stretch h-12 px-5 shadow-sm dark:bg-gray-900 dark:border-gray-700">
+<nav class="sticky top-0 z-10 bg-topbar border-b border-line flex items-stretch h-14 px-5 dark:shadow-none shadow-sm">
   <button id="sidebar-toggle" onclick="toggleSidebar()" aria-label="메뉴 열기"
-          class="md:hidden flex items-center mr-3 text-xl text-gray-500 hover:text-[#1F6F4A] dark:hover:text-[#34A66A]">☰</button>
-  <span class="font-extrabold text-[17px] text-[#1F6F4A] dark:text-[#34A66A] flex items-center mr-6">📚 liby</span>
-  <div class="hidden md:flex items-stretch overflow-x-auto">
-    {% for tab in [("YouTube","youtube"),("PDF","pdf"),("Code","code"),("Text","text"),("Markdown","markdown")] %}
+          class="md:hidden flex items-center mr-3 text-xl text-muted hover:text-brand transition-colors">☰</button>
+  <span class="flex items-center gap-2.5 mr-7">
+    <span class="w-[26px] h-[26px] rounded-[7px] bg-brand-solid flex items-center justify-center" style="box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)">
+      <span class="block w-[11px] h-[8px] border-[1.6px] border-white rounded-[1.5px]"></span>
+    </span>
+    <span class="font-bold text-[19px] tracking-tight text-ink">liby</span>
+  </span>
+  <div class="hidden md:flex items-center gap-1.5">
+    {% for tab in [("YouTube","youtube"),("PDF","pdf"),("Text","text")] %}
     <button
-      class="px-4 text-xs font-medium text-gray-400 border-b-2 border-transparent hover:text-gray-700 transition-colors"
+      class="nav-tab text-[13.5px] font-medium text-muted px-[11px] py-1.5 rounded-[7px] hover:text-ink-3 transition-colors"
       hx-get="/partials/input/{{ tab[1] }}"
       hx-target="#input-panel"
       hx-swap="innerHTML"
@@ -50,10 +106,10 @@
     >{{ tab[0] }}</button>
     {% endfor %}
   </div>
-  <div class="ml-auto flex items-center gap-1">
+  <div class="ml-auto flex items-center gap-2">
     <button id="analysis-toggle" onclick="toggleAnalysis()" aria-label="분석 입력 열기"
-            class="md:hidden text-xs px-2 py-1 border border-[#E2E8E4] rounded-md text-[#1F6F4A] dark:border-gray-700 dark:text-[#34A66A]">+ 분석</button>
-    <button onclick="toggleTheme()" class="text-base px-2 py-1 border border-[#E2E8E4] rounded-md text-gray-500 hover:bg-[#EAF4EE] hover:text-[#1F6F4A] transition-colors" id="theme-btn" aria-label="테마 전환">🌙</button>
+            class="md:hidden text-xs px-2.5 py-1.5 border border-line-3 rounded-lg text-brand bg-brand-tint">+ 분석</button>
+    <button onclick="toggleTheme()" class="w-9 h-9 flex items-center justify-center text-[15px] border border-line-3 bg-card rounded-[9px] text-ink-3 hover:text-brand transition-colors" id="theme-btn" aria-label="테마 전환">☾</button>
   </div>
 </nav>
 
@@ -61,47 +117,47 @@
 <div class="flex flex-1 min-h-0">
 
   <!-- SIDEBAR -->
-  <aside id="sidebar" style="width:208px" class="fixed md:static inset-y-0 left-0 z-40 -translate-x-full md:translate-x-0 transition-transform duration-200 border-r border-[#E2E8E4] bg-white flex flex-col dark:bg-gray-900 dark:border-gray-700 flex-shrink-0">
+  <aside id="sidebar" style="width:256px" class="fixed md:static inset-y-0 left-0 z-40 -translate-x-full md:translate-x-0 transition-transform duration-200 border-r border-line bg-surface-2 flex flex-col flex-shrink-0">
     <button onclick="closeSidebar()" aria-label="메뉴 닫기"
-            class="md:hidden self-end m-2 text-xl text-gray-400 hover:text-[#1F6F4A] dark:hover:text-[#34A66A]">✕</button>
-    <div class="flex-1 overflow-y-auto p-3 space-y-0.5">
-      <div class="flex gap-1 p-1 mb-2 bg-[#F3F5F4] dark:bg-gray-800 rounded-lg text-[11px]">
+            class="md:hidden self-end m-2 text-xl text-muted hover:text-brand transition-colors">✕</button>
+    <div class="flex-1 overflow-y-auto p-3.5 space-y-0.5">
+      <div class="flex gap-0.5 p-[3px] mb-3.5 bg-inset border border-line rounded-[9px] text-[12.5px]">
         <button id="mode-topic-btn" onclick="setSidebarMode('topic')"
-                class="flex-1 py-1 rounded-md font-semibold bg-white text-[#1F6F4A] dark:bg-gray-700 dark:text-[#34A66A]">주제별</button>
+                class="flex-1 py-1.5 rounded-md font-semibold bg-line-2 text-ink">주제별</button>
         <button id="mode-project-btn" onclick="setSidebarMode('project')"
-                class="flex-1 py-1 rounded-md text-gray-500 dark:text-gray-400">프로젝트별</button>
+                class="flex-1 py-1.5 rounded-md font-medium text-muted">프로젝트별</button>
       </div>
 
       <div id="topic-mode">
         <a id="all-notes-link"
            onclick="enterHomeView()"
-           class="flex items-center gap-2 px-3 py-2 rounded-lg bg-[#EAF4EE] text-[#1F6F4A] dark:bg-[#14291E] dark:text-[#34A66A] font-semibold text-xs cursor-pointer">
-          <span class="w-2 h-2 rounded-full bg-[#1F6F4A]"></span>전체 노트
-          <span class="ml-auto bg-[#1F6F4A] text-white text-[10px] px-2 py-0.5 rounded-full font-bold"
+           class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg bg-brand-tint text-ink font-semibold text-[13.5px] cursor-pointer mb-4">
+          <span class="w-[7px] h-[7px] rounded-full bg-brand"></span>전체 노트
+          <span class="ml-auto bg-brand text-[#06140c] text-[11px] px-2 py-px rounded-full font-bold"
                 id="total-count"
                 hx-get="/api/items/count"
                 hx-trigger="load, noteCompleted from:body, noteDeleted from:body"
                 hx-swap="innerHTML">0</span>
         </a>
 
-        <p class="text-[10px] font-bold uppercase tracking-widest text-gray-400 px-2 pt-3 pb-1">주제별</p>
+        <p class="text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-2 px-1 pb-2">주제별</p>
         <div id="topic-list"
              hx-get="/api/items/topics"
              hx-trigger="load"
              hx-swap="innerHTML">
         </div>
-        <button class="w-full text-center text-xs text-gray-400 border border-dashed border-[#E2E8E4] rounded-lg py-1.5 mt-1 hover:border-[#1F6F4A] hover:text-[#1F6F4A] transition-colors"
+        <button class="w-full text-center text-[12.5px] text-muted border border-dashed border-line-3 rounded-lg py-2 mt-1 hover:border-brand hover:text-brand transition-colors"
                 onclick="promptNewTopic()">+ 새 주제 추가</button>
       </div>
 
       <div id="project-mode" class="hidden"
            hx-get="/api/projects" hx-trigger="load, projectsChanged from:body" hx-swap="innerHTML"></div>
 
-      <p class="text-[10px] font-bold uppercase tracking-widest text-gray-400 px-2 pt-4 pb-1">태그 검색</p>
+      <p class="text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-2 px-1 pt-5 pb-2">태그 검색</p>
       <input type="text" placeholder="태그 입력..."
-             class="w-full text-xs bg-[#F3F5F4] border border-[#E2E8E4] rounded-lg px-3 py-2 text-gray-500 outline-none focus:border-[#1F6F4A] dark:bg-gray-800"
+             class="w-full text-[12.5px] bg-inset border border-line rounded-lg px-3 py-2 text-ink-3 placeholder:text-muted-2 outline-none focus:border-brand"
              onkeydown="addTagFilter(event, this)">
-      <div id="tag-chips" class="flex flex-wrap gap-1 px-1 mt-1"></div>
+      <div id="tag-chips" class="flex flex-wrap gap-1 px-1 mt-1.5"></div>
     </div>
 
     <!-- API COST FOOTER -->
@@ -117,26 +173,28 @@
        class="hidden fixed inset-0 bg-black/50 z-30 md:hidden"></div>
 
   <!-- SIDEBAR RESIZER -->
-  <div id="sidebar-resizer" class="hidden md:block w-1 cursor-col-resize bg-transparent hover:bg-[#1F6F4A]/40 flex-shrink-0"></div>
+  <div id="sidebar-resizer" class="hidden md:block w-1 cursor-col-resize bg-transparent hover:bg-brand/40 flex-shrink-0"></div>
 
   <!-- MAIN -->
-  <main class="flex-1 overflow-y-auto bg-white dark:bg-gray-950">
+  <main class="flex-1 overflow-y-auto bg-surface">
     <!-- INPUT PANEL (모바일: + 분석 토글로 펼침) -->
-    <div id="analysis-panel" class="hidden md:block">
-    <div id="input-panel" class="bg-[#EAF4EE] border-b border-[#E2E8E4] px-5 py-3 dark:bg-[#14291E] dark:border-gray-700">
-      {% include "partials/input_youtube.html" %}
-    </div>
-    <div class="bg-[#EAF4EE] dark:bg-[#14291E] border-b border-[#E2E8E4] dark:border-gray-700 px-5 py-1.5 flex items-center gap-2">
-      <span class="text-[11px] text-gray-500 dark:text-gray-400">현재 프로젝트</span>
-      <select id="current-project" name="project_id"
-              class="text-xs bg-white border border-[#E2E8E4] dark:border-gray-700 rounded-lg px-2 py-1 text-gray-600 dark:bg-gray-800 dark:text-gray-300"
-              hx-get="/api/projects/options" hx-trigger="load, projectsChanged from:body" hx-swap="innerHTML">
-        <option value="">(프로젝트 없음)</option>
-      </select>
+    <div id="analysis-panel" class="hidden md:block px-6 pt-5">
+    <div class="bg-card border border-line-2 rounded-xl p-3.5">
+      <div id="input-panel">
+        {% include "partials/input_youtube.html" %}
+      </div>
+      <div class="flex items-center gap-3 mt-3">
+        <span class="text-[12.5px] text-muted">현재 프로젝트</span>
+        <select id="current-project" name="project_id"
+                class="text-[12.5px] bg-inset border border-line-3 rounded-lg px-3 py-1.5 text-ink-3 outline-none focus:border-brand"
+                hx-get="/api/projects/options" hx-trigger="load, projectsChanged from:body" hx-swap="innerHTML">
+          <option value="">(프로젝트 없음)</option>
+        </select>
+      </div>
     </div>
     </div>
     <!-- QUEUE PANEL -->
-    <div id="queue-panel" class="empty:hidden px-5 py-3 space-y-2 border-b border-[#E2E8E4] bg-white dark:bg-gray-950 dark:border-gray-700"></div>
+    <div id="queue-panel" class="empty:hidden px-6 pt-3 space-y-2 bg-surface"></div>
     <div class="px-6 py-5">
       {% block content %}{% endblock %}
     </div>
@@ -197,19 +255,23 @@ function toggleTheme() {
   const isDark = !html.classList.contains("dark");
   html.classList.toggle("dark", isDark);
   html.setAttribute("data-theme", isDark ? "dark" : "light");
-  btn.textContent = isDark ? "☀️" : "🌙";
+  btn.textContent = isDark ? "☀" : "☾";
   try { localStorage.setItem('theme', isDark ? 'dark' : 'light'); } catch (e) {}
 }
-// 페이지 로드 시 버튼 아이콘 동기화 (다크면 ☀️)
+// 페이지 로드 시 버튼 아이콘 + 기본 활성 탭 동기화
 document.addEventListener("DOMContentLoaded", () => {
-  if (document.documentElement.classList.contains("dark")) {
-    const btn = document.getElementById("theme-btn");
-    if (btn) btn.textContent = "☀️";
-  }
+  const btn = document.getElementById("theme-btn");
+  if (btn) btn.textContent = document.documentElement.classList.contains("dark") ? "☀" : "☾";
+  const firstTab = document.querySelector(".nav-tab");
+  if (firstTab) { firstTab.classList.add("bg-brand-tint", "text-brand", "font-semibold"); firstTab.classList.remove("text-muted"); }
 });
 function setActiveTab(el) {
-  document.querySelectorAll("nav button").forEach(b => b.classList.remove("border-[#1F6F4A]", "text-[#1F6F4A]", "font-semibold"));
-  el.classList.add("border-[#1F6F4A]", "text-[#1F6F4A]", "font-semibold");
+  document.querySelectorAll(".nav-tab").forEach(b => {
+    b.classList.remove("bg-brand-tint", "text-brand", "font-semibold");
+    b.classList.add("text-muted");
+  });
+  el.classList.add("bg-brand-tint", "text-brand", "font-semibold");
+  el.classList.remove("text-muted");
 }
 let activeTags = [];
 function addTagFilter(e, input) {
@@ -230,8 +292,8 @@ function removeTag(tag) {
 function renderTagChips() {
   const container = document.getElementById("tag-chips");
   container.innerHTML = activeTags.map(t =>
-    `<span class="text-[10px] bg-[#EAF4EE] text-[#1F6F4A] px-2 py-0.5 rounded font-medium flex items-center gap-1">
-      ${t} <span class="opacity-50 cursor-pointer" onclick="removeTag('${t}')">x</span>
+    `<span class="text-[11px] bg-brand-tint text-brand border border-brand-line px-2 py-0.5 rounded-md font-medium flex items-center gap-1">
+      ${t} <span class="opacity-60 cursor-pointer" onclick="removeTag('${t}')">×</span>
     </span>`
   ).join("");
 }
@@ -245,8 +307,8 @@ function refreshNotes() {
   activeTags.forEach(t => params.append("tags", t));
   htmx.ajax("GET", `/api/items?${params}`, { target: "#note-list", swap: "innerHTML" });
   const link = document.getElementById('all-notes-link');
-  link.classList.remove('bg-[#EAF4EE]','text-[#1F6F4A]','dark:bg-[#14291E]','dark:text-[#34A66A]','font-semibold');
-  link.classList.add('text-gray-500','dark:text-gray-400');
+  link.classList.remove('bg-brand-tint','text-ink','font-semibold');
+  link.classList.add('text-muted');
 }
 function promptNewTopic() {
   const name = prompt("새 주제 이름을 입력하세요:");
@@ -259,8 +321,8 @@ function enterTopicView(topic) {
   if (rec) rec.style.display = 'none';
   htmx.ajax('GET', `/api/items?topic=${encodeURIComponent(topic)}`, { target: '#note-list', swap: 'innerHTML' });
   // 사이드바 활성 상태 업데이트
-  document.getElementById('all-notes-link').classList.remove('bg-[#EAF4EE]','text-[#1F6F4A]','dark:bg-[#14291E]','dark:text-[#34A66A]','font-semibold');
-  document.getElementById('all-notes-link').classList.add('text-gray-500','dark:text-gray-400');
+  document.getElementById('all-notes-link').classList.remove('bg-brand-tint','text-ink','font-semibold');
+  document.getElementById('all-notes-link').classList.add('text-muted');
 }
 function clearDigestHost() {
   const h = document.getElementById('project-digest-host');
@@ -274,16 +336,16 @@ function enterHomeView() {
   htmx.ajax('GET', '/api/items', { target: '#note-list', swap: 'innerHTML' });
   clearDigestHost();
   // 사이드바 활성 상태 복원
-  document.getElementById('all-notes-link').classList.add('bg-[#EAF4EE]','text-[#1F6F4A]','dark:bg-[#14291E]','dark:text-[#34A66A]','font-semibold');
-  document.getElementById('all-notes-link').classList.remove('text-gray-500','dark:text-gray-400');
+  document.getElementById('all-notes-link').classList.add('bg-brand-tint','text-ink','font-semibold');
+  document.getElementById('all-notes-link').classList.remove('text-muted');
 }
 function setSidebarMode(mode) {
   const topic = document.getElementById('topic-mode');
   const project = document.getElementById('project-mode');
   const tb = document.getElementById('mode-topic-btn');
   const pb = document.getElementById('mode-project-btn');
-  const on = ['bg-white','text-[#1F6F4A]','dark:bg-gray-700','dark:text-[#34A66A]','font-semibold'];
-  const off = ['text-gray-500','dark:text-gray-400'];
+  const on = ['bg-line-2','text-ink','font-semibold'];
+  const off = ['text-muted'];
   if (mode === 'project') {
     topic.classList.add('hidden'); project.classList.remove('hidden');
     pb.classList.add(...on); pb.classList.remove(...off);
@@ -296,8 +358,8 @@ function setSidebarMode(mode) {
 }
 function deactivateAllNotesLink() {
   const link = document.getElementById('all-notes-link');
-  link.classList.remove('bg-[#EAF4EE]','text-[#1F6F4A]','dark:bg-[#14291E]','dark:text-[#34A66A]','font-semibold');
-  link.classList.add('text-gray-500','dark:text-gray-400');
+  link.classList.remove('bg-brand-tint','text-ink','font-semibold');
+  link.classList.add('text-muted');
 }
 function enterProjectView(id, name) {
   const label = document.getElementById('section-label');

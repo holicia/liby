@@ -1,4 +1,4 @@
-<div class="note-card bg-[#F3F5F4] border border-[#E2E8E4] rounded-xl px-4 py-3 dark:bg-gray-800 dark:border-gray-700"
+<div class="note-card bg-card border border-line-2 rounded-xl px-4 py-3"
      id="task-{{ task.id }}"
      hx-get="/api/tasks/{{ task.id }}"
      hx-trigger="every 1500ms"
@@ -10,22 +10,22 @@
   {% else %}{% set pct = 15 %}{% endif %}
   <div class="flex items-center gap-2 mb-2 min-w-0">
     {% if task.source_type %}
-    <span class="flex-shrink-0 text-[9px] font-bold px-1.5 py-0.5 rounded bg-[#EAF4EE] text-[#1F6F4A] dark:bg-[#14291E] dark:text-[#34A66A]">{{ task.source_type | upper }}</span>
+    <span class="flex-shrink-0 font-mono font-semibold text-[9.5px] tracking-[0.08em] text-chip-ink bg-chip border border-chip-line px-1.5 py-0.5 rounded-[5px]">{{ task.source_type | upper }}</span>
     {% endif %}
-    <span class="flex-1 text-[13px] font-semibold text-gray-700 dark:text-gray-200 truncate">{{ task.title or task.progress }}</span>
+    <span class="flex-1 text-[13px] font-semibold text-ink-3 truncate">{{ task.title or task.progress }}</span>
     {% if batch_total and batch_total > 1 %}
-    <span class="flex-shrink-0 text-[11px] font-medium text-gray-400">전체 {{ batch_total }}개 중 {{ batch_index }}번째</span>
+    <span class="flex-shrink-0 text-[11px] font-medium text-muted">전체 {{ batch_total }}개 중 {{ batch_index }}번째</span>
     {% endif %}
     {% if task.status in ('queued', 'running') %}
     <button hx-post="/api/tasks/{{ task.id }}/cancel" hx-swap="none"
             hx-target="#task-{{ task.id }}"
-            class="flex-shrink-0 text-[12px] text-gray-400 hover:text-red-500 transition-colors px-1 leading-none"
+            class="flex-shrink-0 text-[12px] text-muted hover:text-red-400 transition-colors px-1 leading-none"
             title="분석 취소">✕</button>
     {% endif %}
   </div>
-  <div class="w-full h-1.5 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
-    <div class="h-full rounded-full transition-all duration-500 ease-out bg-[#1F6F4A] dark:bg-[#34A66A] {% if task.status == 'queued' %}animate-pulse opacity-50{% endif %}"
+  <div class="w-full h-1.5 bg-line rounded-full overflow-hidden">
+    <div class="h-full rounded-full transition-all duration-500 ease-out bg-brand-solid {% if task.status == 'queued' %}animate-pulse opacity-60{% endif %}"
          style="width: {{ pct }}%"></div>
   </div>
-  <div class="text-[11px] text-gray-500 dark:text-gray-400 mt-1.5">{{ task.progress }}</div>
+  <div class="text-[11px] text-muted mt-1.5">{{ task.progress }}</div>
 </div>

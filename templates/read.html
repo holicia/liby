@@ -4,47 +4,90 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{{ note.title }} — liby</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>tailwind.config = { darkMode: 'class' }</script>
   <script>
-    // FOUC 방지: 저장된 테마를 head에서 즉시 적용 (base.html과 동일 패턴)
+    // FOUC 방지: 기본값 = 다크 리디자인
     (function () {
       try {
-        if (localStorage.getItem('theme') === 'dark') {
-          document.documentElement.classList.add('dark');
-        }
+        var dark = localStorage.getItem('theme') !== 'light';
+        document.documentElement.classList.toggle('dark', dark);
       } catch (e) {}
     })();
+  </script>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: { extend: {
+        fontFamily: {
+          sans: ['"Pretendard Variable"', 'Pretendard', '-apple-system', 'system-ui', '"Segoe UI"', 'sans-serif'],
+          mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
+        },
+        colors: {
+          surface: 'var(--c-surface)', 'surface-2': 'var(--c-surface-2)', topbar: 'var(--c-topbar)',
+          card: 'var(--c-card)', inset: 'var(--c-inset)', panel: 'var(--c-panel)',
+          line: 'var(--c-line)', 'line-2': 'var(--c-line-2)', 'line-3': 'var(--c-line-3)',
+          brand: 'var(--c-brand)', 'brand-solid': 'var(--c-brand-solid)',
+          'brand-tint': 'var(--c-brand-tint)', 'brand-line': 'var(--c-brand-line)',
+          ink: 'var(--c-ink)', 'ink-2': 'var(--c-ink-2)', 'ink-3': 'var(--c-ink-3)',
+          body: 'var(--c-body)', muted: 'var(--c-muted)', 'muted-2': 'var(--c-muted-2)',
+          chip: 'var(--c-chip)', 'chip-line': 'var(--c-chip-line)', 'chip-ink': 'var(--c-chip-ink)',
+          onbrand: 'var(--c-onbrand)',
+        },
+      } },
+    };
     function toggleTheme() {
       const html = document.documentElement;
       const isDark = !html.classList.contains('dark');
       html.classList.toggle('dark', isDark);
       const btn = document.getElementById('theme-btn');
-      if (btn) btn.textContent = isDark ? '☀️' : '🌙';
+      if (btn) btn.textContent = isDark ? '☀' : '☾';
       try { localStorage.setItem('theme', isDark ? 'dark' : 'light'); } catch (e) {}
     }
     document.addEventListener('DOMContentLoaded', () => {
-      if (document.documentElement.classList.contains('dark')) {
-        const btn = document.getElementById('theme-btn');
-        if (btn) btn.textContent = '☀️';
-      }
+      const btn = document.getElementById('theme-btn');
+      if (btn) btn.textContent = document.documentElement.classList.contains('dark') ? '☀' : '☾';
     });
   </script>
+  <style>
+    :root {
+      --c-surface:#ffffff; --c-surface-2:#ffffff; --c-topbar:#ffffff; --c-card:#f3f5f4; --c-inset:#ffffff; --c-panel:#eaf4ee;
+      --c-line:#e2e8e4; --c-line-2:#e2e8e4; --c-line-3:#e2e8e4;
+      --c-brand:#1f6f4a; --c-brand-solid:#1f6f4a; --c-brand-tint:#eaf4ee; --c-brand-line:#a8cbb2;
+      --c-ink:#1f2937; --c-ink-2:#374151; --c-ink-3:#4b5563; --c-body:#4b5563; --c-muted:#6b7280; --c-muted-2:#9ca3af;
+      --c-chip:#f3f5f4; --c-chip-line:#e2e8e4; --c-chip-ink:#6b7280; --c-onbrand:#ffffff; --c-scroll:#cbd5d1;
+    }
+    .dark {
+      color-scheme: dark;
+      --c-surface:#0c0e10; --c-surface-2:#101316; --c-topbar:#0e1114; --c-card:#15181c; --c-inset:#0b0d10; --c-panel:#15181c;
+      --c-line:#1c2025; --c-line-2:#23262b; --c-line-3:#262b31;
+      --c-brand:#57d493; --c-brand-solid:#2ca362; --c-brand-tint:rgba(69,207,133,.10); --c-brand-line:rgba(69,207,133,.22);
+      --c-ink:#eef0f2; --c-ink-2:#e8eaed; --c-ink-3:#c4c9cf; --c-body:#9aa0a8; --c-muted:#7e858e; --c-muted-2:#5c636c;
+      --c-chip:#1b1f24; --c-chip-line:#262b31; --c-chip-ink:#9097a0; --c-onbrand:#ffffff; --c-scroll:#262b31;
+    }
+    body { background: var(--c-surface); color: var(--c-body);
+      font-family: "Pretendard Variable", Pretendard, -apple-system, system-ui, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+    *::-webkit-scrollbar { width: 9px; height: 9px; }
+    *::-webkit-scrollbar-thumb { background: var(--c-scroll); border-radius: 8px; }
+    *::-webkit-scrollbar-track { background: transparent; }
+  </style>
   <script src="https://unpkg.com/htmx.org@1.9.12"></script>
   <script src="https://www.youtube.com/iframe_api"></script>
 </head>
-<body class="bg-white dark:bg-gray-900 text-gray-800 dark:text-gray-100">
+<body class="bg-surface text-body">
 {% from "macros.html" import ref_chips %}
 
 <!-- 헤더 -->
-<header class="border-b border-[#E2E8E4] dark:border-gray-700 px-5 py-3 flex items-center gap-3">
-  <a href="/" class="text-[#1F6F4A] dark:text-[#34A66A] font-bold">📚 liby</a>
-  <span class="text-gray-400 text-sm">/</span>
-  <h1 class="text-sm font-semibold text-gray-700 dark:text-gray-200 truncate flex-1">{{ note.title }}</h1>
+<header class="border-b border-line bg-topbar px-5 py-3.5 flex items-center gap-3 sticky top-0 z-10">
+  <a href="/" class="text-ink font-bold flex items-center gap-2">📚 liby</a>
+  <span class="text-line-3 text-sm">/</span>
+  <h1 class="text-sm font-medium text-ink-3 truncate flex-1">{{ note.title }}</h1>
   <button onclick="toggleTheme()" id="theme-btn" aria-label="테마 전환"
-          class="text-base px-2 py-1 border border-[#E2E8E4] dark:border-gray-700 rounded-md text-gray-500 hover:bg-[#EAF4EE] hover:text-[#1F6F4A] dark:hover:bg-[#14291E] transition-colors">🌙</button>
+          class="w-9 h-9 flex items-center justify-center text-[15px] border border-line-3 bg-card rounded-[9px] text-ink-3 hover:text-brand transition-colors">🌙</button>
   {% if note.source_url %}
-  <a href="{{ note.source_url }}" target="_blank" class="text-xs text-gray-400 hover:text-[#1F6F4A]">{% if video_id %}원본 영상 ↗{% else %}원본 ↗{% endif %}</a>
+  <a href="{{ note.source_url }}" target="_blank" class="text-xs text-muted hover:text-brand">{% if video_id %}원본 영상 ↗{% else %}원본 ↗{% endif %}</a>
   {% endif %}
 </header>
 
@@ -63,8 +106,8 @@
   <article class="{% if video_id %}order-2 md:col-span-3 md:col-start-3 md:row-start-1 md:row-span-2 mt-4 md:mt-0{% endif %}">
     <!-- 요약 -->
     <section class="mb-6">
-      <h2 class="text-[11px] font-bold uppercase tracking-widest text-[#1F6F4A] dark:text-[#34A66A] mb-2">요약</h2>
-      <p class="text-[13px] leading-relaxed text-gray-700 dark:text-gray-300">{{ note.summary }}</p>
+      <h2 class="text-[14px] font-bold text-ink-2 mb-2">요약</h2>
+      <p class="text-[14.5px] leading-relaxed text-body">{{ note.summary }}</p>
     </section>
 
     {% set sec_list = note.sections if note.sections is not string else (note.sections | fromjson) %}
@@ -73,26 +116,26 @@
     {% set ref_ns = namespace(no=0) %}
     {% for sec in sec_list %}
     <section class="mb-6">
-      <h2 class="text-[14px] font-bold text-gray-800 dark:text-gray-100 mb-3">{{ sec.heading }}</h2>
+      <h2 class="text-[18px] font-bold text-ink mb-3 tracking-[-0.01em]">{{ sec.heading }}</h2>
       {% for sub in sec.get("subsections", []) %}
-      <h3 class="text-[12px] font-semibold text-gray-700 dark:text-gray-200 mb-2 mt-3">{{ sub.heading }}</h3>
+      <h3 class="text-[14px] font-semibold text-ink-3 mb-2 mt-3">{{ sub.heading }}</h3>
       <div class="space-y-2">
         {% for it in sub.get("items", []) %}
         {% if it.text is defined %}
         {% set effective = it.refs if it.refs else ([{"t": it.t, "snippet": it.quote}] if (it.quote is defined and it.quote and it.t is defined) else []) %}
-        <p class="text-[13px] leading-relaxed text-gray-700 dark:text-gray-300">
+        <p class="text-[14.5px] leading-relaxed text-body">
           {% if it.text %}{{ it.text }}{% endif %}{{ ref_chips(effective, video_id, start=ref_ns.no + 1) }}
         </p>
         {% set ref_ns.no = ref_ns.no + (effective | length) %}
         {% if it.image is defined %}
         <figure class="my-3">
           <img src="/vault/pdf/{{ it.image.file }}" alt="{{ it.image.caption }}" loading="lazy"
-               class="max-w-full rounded-lg border border-[#E2E8E4] dark:border-gray-700 bg-white">
-          <figcaption class="text-[11px] text-gray-500 dark:text-gray-400 mt-1 leading-snug">{{ it.image.caption }}</figcaption>
+               class="max-w-full rounded-lg border border-line-3 bg-inset">
+          <figcaption class="text-[11px] text-muted mt-1 leading-snug">{{ it.image.caption }}</figcaption>
         </figure>
         {% endif %}
         {% else %}
-        <div class="text-[13px] text-gray-700 dark:text-gray-300">
+        <div class="text-[14.5px] text-body">
           <span class="font-semibold">{{ it.lead }}</span>
           {% if it.bullets %}
           <ul class="ml-4 mt-1 list-disc list-inside">{% for b in it.bullets %}<li>{{ b }}</li>{% endfor %}</ul>
@@ -109,12 +152,12 @@
     {% set p_list = note.paragraphs if note.paragraphs is not string else (note.paragraphs | fromjson) %}
     {% if p_list %}
     <section class="mb-6">
-      <h2 class="text-[11px] font-bold uppercase tracking-widest text-[#1F6F4A] dark:text-[#34A66A] mb-2">본문</h2>
+      <h2 class="text-[14px] font-bold text-ink-2 mb-2">본문</h2>
       <div class="space-y-3">
         {% set ref_ns = namespace(no=0) %}
         {% for p in p_list %}
         {% set effective = p.refs if p.refs else ([{"t": p.t, "snippet": p.quote}] if (p.quote is defined and p.quote and p.t is defined) else []) %}
-        <p class="text-[13px] leading-relaxed text-gray-700 dark:text-gray-300">
+        <p class="text-[14.5px] leading-relaxed text-body">
           {{ p.text }}{{ ref_chips(effective, video_id, start=ref_ns.no + 1) }}
         </p>
         {% set ref_ns.no = ref_ns.no + (effective | length) %}
@@ -126,15 +169,15 @@
 
     {% if note.insights %}
     <section class="mb-6">
-      <h2 class="text-[11px] font-bold uppercase tracking-widest text-[#1F6F4A] dark:text-[#34A66A] mb-2">인사이트</h2>
-      <ul class="text-[13px] text-gray-700 dark:text-gray-300 space-y-1 list-disc list-inside">{% for i in note.insights %}<li>{{ i }}</li>{% endfor %}</ul>
+      <h2 class="text-[14px] font-bold text-ink-2 mb-2">인사이트</h2>
+      <ul class="text-[14.5px] text-body space-y-1 list-disc list-inside">{% for i in note.insights %}<li>{{ i }}</li>{% endfor %}</ul>
     </section>
     {% endif %}
 
     {% if note.questions_raised %}
     <section class="mb-6">
-      <h2 class="text-[11px] font-bold uppercase tracking-widest text-[#1F6F4A] dark:text-[#34A66A] mb-2">탐구할 질문</h2>
-      <ul class="text-[13px] text-gray-700 dark:text-gray-300 space-y-1 list-disc list-inside">{% for q in note.questions_raised %}<li>{{ q }}</li>{% endfor %}</ul>
+      <h2 class="text-[14px] font-bold text-ink-2 mb-2">탐구할 질문</h2>
+      <ul class="text-[14.5px] text-body space-y-1 list-disc list-inside">{% for q in note.questions_raised %}<li>{{ q }}</li>{% endfor %}</ul>
     </section>
     {% endif %}
   </article>
@@ -144,20 +187,20 @@
   <aside class="order-3 md:col-span-2 md:col-start-1 md:row-start-2 mt-4 md:mt-0">
     {% set seg_list = note.transcript_segments if note.transcript_segments is not string else (note.transcript_segments | fromjson) %}
     {% if seg_list %}
-    <h3 class="text-[11px] font-bold uppercase tracking-widest text-[#1F6F4A] dark:text-[#34A66A] mb-2">트랜스크립트</h3>
+    <h3 class="text-[14px] font-bold text-ink-2 mb-2">트랜스크립트</h3>
     <ul class="space-y-0.5 text-[12px]">
       {% for s in seg_list %}
       <li>
         <button type="button" onclick="ytSeek({{ s.t }})"
-                class="w-full text-left flex gap-2 text-gray-700 dark:text-gray-300 hover:bg-[#EAF4EE] dark:hover:bg-[#14291E] rounded px-2 py-1 transition-colors">
-          <span class="text-[#1F6F4A] dark:text-[#34A66A] font-mono flex-shrink-0">{{ "%d:%02d"|format(s.t // 60, s.t % 60) }}</span>
+                class="w-full text-left flex gap-2 text-ink-3 hover:bg-brand-tint rounded px-2 py-1 transition-colors">
+          <span class="text-brand font-mono flex-shrink-0">{{ "%d:%02d"|format(s.t // 60, s.t % 60) }}</span>
           <span>{{ s.text }}</span>
         </button>
       </li>
       {% endfor %}
     </ul>
     {% else %}
-    <p class="text-[11px] text-gray-400">트랜스크립트 없음</p>
+    <p class="text-[11px] text-muted">트랜스크립트 없음</p>
     {% endif %}
   </aside>
   {% endif %}

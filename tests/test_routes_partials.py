@@ -42,9 +42,9 @@ async def test_index_theme_toggle_uses_icon():
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
         resp = await c.get("/")
     assert resp.status_code == 200
-    # 토글 버튼 자체 + 초기 아이콘 (라이트 모드 시작 → 다음으로 갈 다크의 아이콘 🌙)
+    # 토글 버튼 자체 + 초기 아이콘 (다크 리디자인 기본 → 버튼 마크업 기본 아이콘 ☾)
     assert 'id="theme-btn"' in resp.text
-    assert '🌙' in resp.text
+    assert '☾' in resp.text
     assert '다크 모드' not in resp.text
     assert '라이트 모드' not in resp.text
 
@@ -125,9 +125,9 @@ async def test_usage_report_renders_daily_and_monthly_charts():
     assert resp.status_code == 200
     assert "최근 30일 (일별)" in resp.text
     assert "최근 12개월 (월별)" in resp.text
-    # 다크모드 적용
-    assert "dark:bg-gray-900" in resp.text
-    assert "dark:border-gray-700" in resp.text
+    # 다크 리디자인 토큰 적용
+    assert "bg-surface" in resp.text
+    assert "border-line" in resp.text
     # 스택 색상
     assert "#8B5CF6" in resp.text
     assert "#22C55E" in resp.text
@@ -228,7 +228,7 @@ async def test_index_has_analysis_toggle_and_collapsible_input():
     assert 'id="analysis-panel"' in resp.text
     assert "function toggleAnalysis" in resp.text
     assert "hidden md:block" in resp.text
-    assert "hidden md:flex items-stretch" in resp.text
+    assert "hidden md:flex items-center" in resp.text
 
 
 @pytest.mark.asyncio

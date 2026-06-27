@@ -183,28 +183,6 @@ JSON으로 응답하세요:
   "tags": ["태그1", "태그2"],
   "suggested_topic": "기존_주제_중_하나_또는_새_주제명"}}"""
 
-TIER2_CODE_PROMPT = """다음 GitHub 레포지토리 정보를 분석하여 개발자 노트를 작성하세요.
-기존 주제 목록: {existing_topics}
-
-레포지토리 정보:
-{text}
-
-규칙:
-- 본문을 4~6개의 짧은 한국어 문단(paragraphs)으로 구성합니다.
-- 코드/문서 소스는 영상 타임스탬프가 없으므로 refs는 항상 빈 리스트로 둡니다.
-
-JSON으로 응답하세요:
-{{"title": "owner/repo — 한 줄 설명",
-  "language": "ko",
-  "word_count": 0, "reading_time_min": 0, "sections": [],
-  "summary": "프로젝트 목적과 핵심 기능을 2~3문장으로 설명",
-  "paragraphs": [
-    {{"text": "한국어 문단", "refs": []}},
-    {{"text": "다른 문단", "refs": []}}
-  ],
-  "tags": ["언어", "프레임워크", "도메인키워드"],
-  "suggested_topic": "기존_주제_중_하나_또는_새_주제명"}}"""
-
 DETAILED_PROMPT = """다음 내용을 분석하여 상세 노트를 계층 구조로 작성하세요.
 기존 주제 목록: {existing_topics}
 
@@ -369,7 +347,7 @@ class ClaudeProvider(AIProvider):
             template = DETAILED_PROMPT
             max_tokens = 16384
         else:
-            template = TIER2_CODE_PROMPT if source_type == "code" else TIER2_PROMPT
+            template = TIER2_PROMPT
             max_tokens = 4096
         text_prefix = (
             f"[조각 정보] 이 입력은 영상의 일부입니다: {chunk_info}. "

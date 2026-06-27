@@ -38,6 +38,10 @@ services:
     profiles: ["bridge"]
     build: ./bridge
     image: agent-runner-bridge:latest
+    # 호스트에서 직접 실행하는 liby(dev)도 .env의 127.0.0.1:8787로 접근 가능하도록 노출.
+    # 도커 내부 liby는 여전히 compose DNS(http://bridge:8787)로 통신.
+    ports:
+      - "127.0.0.1:8787:8787"
     environment:
       HOST: 0.0.0.0
       PORT: 8787

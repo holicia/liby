@@ -1,5 +1,5 @@
 {% macro provider_select(default="claude") %}
-<select name="provider" class="bg-white border border-[#E2E8E4] rounded-lg px-3 py-2.5 text-xs text-gray-500 dark:bg-gray-800">
+<select name="provider" class="bg-inset border border-line-3 rounded-[9px] px-3 py-2.5 text-[13px] text-ink-3 outline-none focus:border-brand">
   <option value="claude-cli"{{ " selected" if default == "claude-cli" else "" }}>Claude CLI (구독, 무료)</option>
   <option value="codex-cli"{{ " selected" if default == "codex-cli" else "" }}>Codex CLI (구독, 무료)</option>
   <option value="claude"{{ " selected" if default == "claude" else "" }}>Claude API ($)</option>
@@ -14,7 +14,7 @@
   <button type="button"
           onclick="event.preventDefault(); event.stopPropagation(); ytSeek({{ r.t }})"
           title="{{ r.snippet }}"
-          class="text-[10px] px-1 bg-[#EAF4EE] text-[#1F6F4A] dark:bg-[#14291E] dark:text-[#34A66A] hover:bg-[#1F6F4A] hover:text-white rounded transition-colors">{{ loop.index + start - 1 }}</button>
+          class="text-[10px] px-1.5 py-px bg-brand-tint text-brand border border-brand-line hover:bg-brand-solid hover:text-onbrand rounded transition-colors">{{ loop.index + start - 1 }}</button>
   {%- endfor %}
 </span>
 {%- endif -%}

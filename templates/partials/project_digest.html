@@ -1,50 +1,50 @@
 {% if cached %}
 {% set d = cached.digest %}
 <div id="project-digest-panel"
-     class="border border-[#E2E8E4] dark:border-gray-700 rounded-xl p-4 mb-4 bg-[#F9FAFA] dark:bg-gray-800/50">
+     class="border border-line-2 rounded-xl p-4 mb-4 bg-card">
   <div class="flex items-start gap-2 mb-3">
-    <span class="text-[10px] font-bold uppercase tracking-widest text-[#1F6F4A] dark:text-[#34A66A] mt-0.5">정리</span>
-    <h3 class="flex-1 text-[14px] font-bold text-gray-800 dark:text-gray-100">{{ d.title or '프로젝트 통합 정리' }}</h3>
+    <span class="text-[10px] font-bold uppercase tracking-widest text-brand mt-0.5">정리</span>
+    <h3 class="flex-1 text-[14px] font-bold text-ink">{{ d.title or '프로젝트 통합 정리' }}</h3>
     {% if cached.is_stale %}
-    <span class="text-[10px] px-1.5 py-0.5 rounded bg-yellow-100 text-yellow-700 dark:bg-yellow-900/40 dark:text-yellow-400" title="이 정리 이후 노트가 추가/제거됨">갱신 권장</span>
+    <span class="text-[10px] px-1.5 py-0.5 rounded bg-yellow-500/15 text-yellow-400" title="이 정리 이후 노트가 추가/제거됨">갱신 권장</span>
     {% endif %}
     <button hx-post="/api/projects/{{ project_id }}/digest"
             hx-target="#project-digest-panel"
             hx-swap="outerHTML"
             hx-indicator="#digest-spinner"
-            class="text-[10px] text-gray-500 hover:text-[#1F6F4A] dark:hover:text-[#34A66A]"
+            class="text-[10px] text-muted hover:text-brand"
             title="다시 정리">↻ 다시 정리</button>
   </div>
 
   {# 1. 요약 #}
   {% if d.summary %}
   <div class="mb-3">
-    <p class="text-[10px] font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400 mb-1">요약</p>
-    <p class="text-[13px] leading-relaxed text-gray-700 dark:text-gray-300">{{ d.summary }}</p>
+    <p class="text-[10px] font-bold uppercase tracking-widest text-muted-2 mb-1">요약</p>
+    <p class="text-[13px] leading-relaxed text-body">{{ d.summary }}</p>
   </div>
   {% endif %}
 
   {# 2. 인덱스 (cluster를 인덱스 형태로 — 그룹별 노트 제목 나열) #}
   {% if d.clusters or leftover_ids %}
   <div class="mb-3">
-    <p class="text-[10px] font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400 mb-1">📑 인덱스 ({{ note_titles | length }}개 노트)</p>
+    <p class="text-[10px] font-bold uppercase tracking-widest text-muted-2 mb-1">📑 인덱스 ({{ note_titles | length }}개 노트)</p>
     <div class="space-y-1.5">
       {% for c in d.clusters %}
       <details class="text-[13px] group" open>
-        <summary class="cursor-pointer list-none [&::-webkit-details-marker]:hidden flex items-baseline gap-2 text-gray-700 dark:text-gray-200">
-          <span class="text-gray-400 text-[10px] transition-transform group-open:rotate-90">▶</span>
+        <summary class="cursor-pointer list-none [&::-webkit-details-marker]:hidden flex items-baseline gap-2 text-ink-3">
+          <span class="text-muted-2 text-[10px] transition-transform group-open:rotate-90">▶</span>
           <span class="font-semibold">{{ c.theme }}</span>
-          <span class="text-[11px] text-gray-400 tabular-nums">{{ c.note_ids | length }}개</span>
+          <span class="text-[11px] text-muted-2 tabular-nums">{{ c.note_ids | length }}개</span>
         </summary>
         <div class="pl-5 mt-1 space-y-0.5">
           {% if c.description %}
-          <p class="text-[11px] text-gray-500 dark:text-gray-400 italic mb-1">{{ c.description }}</p>
+          <p class="text-[11px] text-muted italic mb-1">{{ c.description }}</p>
           {% endif %}
           {% for nid in c.note_ids %}
           {% if note_titles[nid] %}
           <button type="button" onclick="openNoteModal({{ nid }})"
-                  class="w-full text-left text-[12px] text-gray-700 dark:text-gray-300 hover:text-[#1F6F4A] dark:hover:text-[#34A66A] hover:bg-[#EAF4EE] dark:hover:bg-[#14291E] rounded px-2 py-0.5 truncate transition-colors">
-            <span class="text-gray-400 mr-1.5 tabular-nums">#{{ nid }}</span>{{ note_titles[nid] }}
+                  class="w-full text-left text-[12px] text-body hover:text-brand hover:bg-brand-tint rounded px-2 py-0.5 truncate transition-colors">
+            <span class="text-muted-2 mr-1.5 tabular-nums">#{{ nid }}</span>{{ note_titles[nid] }}
           </button>
           {% endif %}
           {% endfor %}
@@ -55,16 +55,16 @@
       {# 누락 노트(LLM이 어느 클러스터에도 안 넣은 것)는 별도 그룹으로 #}
       {% if leftover_ids %}
       <details class="text-[13px] group">
-        <summary class="cursor-pointer list-none [&::-webkit-details-marker]:hidden flex items-baseline gap-2 text-gray-500 dark:text-gray-400">
-          <span class="text-gray-400 text-[10px] transition-transform group-open:rotate-90">▶</span>
+        <summary class="cursor-pointer list-none [&::-webkit-details-marker]:hidden flex items-baseline gap-2 text-muted">
+          <span class="text-muted-2 text-[10px] transition-transform group-open:rotate-90">▶</span>
           <span class="font-semibold">기타</span>
-          <span class="text-[11px] text-gray-400 tabular-nums">{{ leftover_ids | length }}개</span>
+          <span class="text-[11px] text-muted-2 tabular-nums">{{ leftover_ids | length }}개</span>
         </summary>
         <div class="pl-5 mt-1 space-y-0.5">
           {% for nid in leftover_ids %}
           <button type="button" onclick="openNoteModal({{ nid }})"
-                  class="w-full text-left text-[12px] text-gray-700 dark:text-gray-300 hover:text-[#1F6F4A] dark:hover:text-[#34A66A] hover:bg-[#EAF4EE] dark:hover:bg-[#14291E] rounded px-2 py-0.5 truncate transition-colors">
-            <span class="text-gray-400 mr-1.5 tabular-nums">#{{ nid }}</span>{{ note_titles[nid] }}
+                  class="w-full text-left text-[12px] text-body hover:text-brand hover:bg-brand-tint rounded px-2 py-0.5 truncate transition-colors">
+            <span class="text-muted-2 mr-1.5 tabular-nums">#{{ nid }}</span>{{ note_titles[nid] }}
           </button>
           {% endfor %}
         </div>
@@ -77,13 +77,13 @@
   {# 3. 핵심 인사이트 (옵션 — details로 접을 수 있게) #}
   {% if d.insights %}
   <details class="mb-1">
-    <summary class="cursor-pointer list-none [&::-webkit-details-marker]:hidden text-[10px] font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400 mb-1 hover:text-[#1F6F4A] dark:hover:text-[#34A66A]">
+    <summary class="cursor-pointer list-none [&::-webkit-details-marker]:hidden text-[10px] font-bold uppercase tracking-widest text-muted-2 mb-1 hover:text-brand">
       💡 핵심 인사이트 {{ d.insights | length }}
     </summary>
     <ul class="space-y-1 mt-1">
       {% for it in d.insights %}
-      <li class="flex gap-2 text-[13px] text-gray-700 dark:text-gray-300">
-        <span class="text-[#1F6F4A] dark:text-[#34A66A] flex-shrink-0">·</span>
+      <li class="flex gap-2 text-[13px] text-body">
+        <span class="text-brand flex-shrink-0">·</span>
         <span>{{ it }}</span>
       </li>
       {% endfor %}
@@ -91,21 +91,21 @@
   </details>
   {% endif %}
 
-  <div class="flex items-center justify-between mt-3 pt-2 border-t border-[#E2E8E4] dark:border-gray-700 text-[10px] text-gray-400">
+  <div class="flex items-center justify-between mt-3 pt-2 border-t border-line text-[10px] text-muted-2">
     <span>{{ cached.generated_at }} · {{ cached.provider or '?' }} · {{ cached.note_count }}개 노트 기반</span>
   </div>
 </div>
 {% else %}
-<div id="project-digest-panel" class="border border-dashed border-[#E2E8E4] dark:border-gray-700 rounded-xl p-4 mb-4 flex items-center justify-between">
+<div id="project-digest-panel" class="border border-dashed border-line-3 rounded-xl p-4 mb-4 flex items-center justify-between">
   <div>
-    <p class="text-[12px] font-semibold text-gray-700 dark:text-gray-200">📚 프로젝트 노트들을 한눈에</p>
-    <p class="text-[11px] text-gray-400 mt-0.5">이 프로젝트의 모든 노트를 LLM으로 통합 분석합니다 (Claude CLI 기본, 비용 0).</p>
+    <p class="text-[12px] font-semibold text-ink-3">📚 프로젝트 노트들을 한눈에</p>
+    <p class="text-[11px] text-muted-2 mt-0.5">이 프로젝트의 모든 노트를 LLM으로 통합 분석합니다 (Claude CLI 기본, 비용 0).</p>
   </div>
   <button hx-post="/api/projects/{{ project_id }}/digest"
           hx-target="#project-digest-panel"
           hx-swap="outerHTML"
           hx-indicator="#digest-spinner"
-          class="text-xs bg-[#1F6F4A] text-white rounded-lg px-3 py-1.5 font-semibold hover:opacity-90 transition-opacity whitespace-nowrap">
+          class="text-xs bg-brand-solid text-onbrand rounded-lg px-3 py-1.5 font-semibold hover:opacity-90 transition-opacity whitespace-nowrap">
     <span class="htmx-indicator" id="digest-spinner">⏳</span>
     정리하기
   </button>
