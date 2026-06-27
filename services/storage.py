@@ -5,6 +5,7 @@ from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 import aiosqlite
 from services.ai.base import SummaryResult
+from services.export import render_note_markdown
 
 KST = ZoneInfo("Asia/Seoul")
 
@@ -26,95 +27,24 @@ def _make_md_content(
     project_name: str | None = None,
 ) -> str:
     today = datetime.now(KST).strftime("%Y-%m-%d")
-    lines = [
-        "---",
-        f'title: "{result.title}"',
-        f"type: {source_type}",
-        f"source: {source_url}",
-        f"tags: {json.dumps(result.tags, ensure_ascii=False)}",
-        f"topic: {result.suggested_topic}",
-        *([f"project: {project_name}"] if project_name else []),
-        f"ai_provider: {ai_provider}",
-        f"summary_mode: {result.summary_mode}",
-        f"created: {today}",
-        "---",
-        "",
-    ]
-
-    def _ts(sec: int) -> str:
-        h, rem = divmod(int(sec), 3600)
-        m, s = divmod(rem, 60)
-        return f"{h}:{m:02d}:{s:02d}" if h else f"{m}:{s:02d}"
-
-    lines += ["## 요약", result.summary, ""]
-
-    if result.sections:  # detailed 계층 본문
-        lines.append("## 목차")
-        for sec in result.sections:
-            lines.append(f"- {sec['heading']}")
-            for sub in sec.get("subsections", []):
-                lines.append(f"  - {sub['heading']}")
-        lines.append("")
-        for sec in result.sections:
-            lines += [f"## {sec['heading']}", ""]
-            for sub in sec.get("subsections", []):
-                lines += [f"### {sub['heading']}", ""]
-                for it in sub.get("items", []):
-                    if "text" in it:  # 신규: 문단 + 인용 (text 키가 있으면 신규 스키마)
-                        if it["text"]:
-                            lines.append(it["text"])
-                        # 신규: refs 리스트를 blockquote로 렌더 (옛 quote+t는 단일 ref로 fallback)
-                        effective_refs = it.get("refs") or (
-                            [{"t": it["t"], "snippet": it["quote"]}]
-                            if it.get("quote") and "t" in it else []
-                        )
-                        for r in effective_refs:
-                            snippet = r.get("snippet", "")
-                            if not snippet:
-                                continue
-                            ts = f"[{_ts(r['t'])}] " if "t" in r else ""
-                            lines.append(f'> {ts}"{snippet}"')
-                    else:  # 백워드 호환: 옛 {lead, bullets}
-                        ts = f" ({_ts(it['t'])})" if "t" in it else ""
-                        lines.append(f"- **{it.get('lead','')}**{ts}")
-                        for b in it.get("bullets", []):
-                            lines.append(f"  - {b}")
-                    lines.append("")
-    elif result.paragraphs:  # quick 신규: 문단 본문
-        lines.append("## 본문")
-        lines.append("")
-        for p in result.paragraphs:
-            lines.append(p["text"])
-            effective_refs = p.get("refs") or (
-                [{"t": p["t"], "snippet": p["quote"]}]
-                if p.get("quote") and "t" in p else []
-            )
-            for r in effective_refs:
-                snippet = r.get("snippet", "")
-                if not snippet:
-                    continue
-                ts = f"[{_ts(r['t'])}] " if "t" in r else ""
-                lines.append(f'> {ts}"{snippet}"')
-            lines.append("")
-    else:  # 백워드 호환: 옛 quick key_points
-        lines.append("## 핵심 포인트")
-        for p in result.key_points:
-            lines.append(f"- {p}")
-
-    def _heading(title: str) -> None:
-        if lines and lines[-1] != "":  # 직전이 빈 줄이 아니면 한 줄만 띄움(이중 빈 줄 방지)
-            lines.append("")
-        lines.append(title)
-
-    if result.insights:
-        _heading("## 인사이트")
-        for i in result.insights:
-            lines.append(f"- {i}")
-    if result.questions_raised:
-        _heading("## 탐구할 질문")
-        for q in result.questions_raised:
-            lines.append(f"- {q}")
-    return "\n".join(lines)
+    note = {
+        "title": result.title,
+        "type": source_type,
+        "source_url": source_url,
+        "tags": result.tags,
+        "topic": result.suggested_topic,
+        "project": project_name,
+        "ai_provider": ai_provider,
+        "summary_mode": result.summary_mode,
+        "created": today,
+        "summary": result.summary,
+        "sections": result.sections,
+        "paragraphs": result.paragraphs,
+        "key_points": result.key_points,
+        "insights": result.insights,
+        "questions_raised": result.questions_raised,
+    }
+    return render_note_markdown(note, "full")
 
 async def save_note(
     db_path: str, vault_path: str,
