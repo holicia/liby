@@ -83,3 +83,13 @@ async def test_read_view_mobile_reorder_container():
     assert "flex flex-col md:grid" in resp.text
     assert "order-3" in resp.text            # 트랜스크립트가 모바일 맨 아래
     assert "안녕" in resp.text and "코끼리" in resp.text
+
+
+@pytest.mark.asyncio
+async def test_read_view_renders_export_bar():
+    with patch("routers.items.get_note", new_callable=AsyncMock, return_value=YT_NOTE):
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
+            resp = await c.get("/api/items/1/read")
+    assert resp.status_code == 200
+    assert 'id="export-bar-1"' in resp.text
+    assert "/api/items/1/export" in resp.text

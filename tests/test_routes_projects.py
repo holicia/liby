@@ -143,3 +143,15 @@ async def test_export_digest_download_header():
             resp = await c.get("/api/projects/7/digest/export?mode=full&download=1")
     assert resp.status_code == 200
     assert "attachment" in resp.headers["content-disposition"]
+
+
+@pytest.mark.asyncio
+async def test_digest_panel_renders_export_bar():
+    with patch("routers.projects.get_project_digest", new_callable=AsyncMock, return_value=_CACHED), \
+         patch("routers.projects.list_notes_for_digest", new_callable=AsyncMock,
+               return_value=[{"id": 1, "title": "노트1"}]):
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
+            resp = await c.get("/api/projects/7/digest")
+    assert resp.status_code == 200
+    assert 'id="export-bar-digest-7"' in resp.text
+    assert "/api/projects/7/digest/export" in resp.text

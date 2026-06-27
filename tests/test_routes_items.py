@@ -511,3 +511,15 @@ async def test_export_note_404_when_missing():
         async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
             resp = await c.get("/api/items/999/export")
     assert resp.status_code == 404
+
+
+@pytest.mark.asyncio
+async def test_modal_renders_export_bar():
+    with patch("routers.items.get_note", new_callable=AsyncMock, return_value=MOCK_NOTE), \
+         patch("routers.items.list_projects", new_callable=AsyncMock, return_value=[]):
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
+            resp = await c.get("/api/items/1/detail")
+    assert resp.status_code == 200
+    assert 'id="export-bar-1"' in resp.text
+    assert "copyExportFromBar('export-bar-1', '/api/items/1/export')" in resp.text
+    assert "downloadExportFromBar('export-bar-1', '/api/items/1/export')" in resp.text
