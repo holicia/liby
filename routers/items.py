@@ -1,8 +1,9 @@
 from fastapi import APIRouter, Form, Query, Request
-from fastapi.responses import JSONResponse, HTMLResponse, RedirectResponse
+from fastapi.responses import JSONResponse, HTMLResponse, RedirectResponse, PlainTextResponse
 from typing import Optional
 import os
 from pathlib import Path
+from urllib.parse import quote
 import config
 from services.ai import get_provider
 from services.storage import (
@@ -11,9 +12,11 @@ from services.storage import (
     list_projects, set_note_project, set_timeline,
     delete_note,
 )
+from services.storage import safe_filename
 from services.extractor import youtube_video_id, extract_youtube_full, segments_to_transcript
 from services.chapters import resolve_chapters
 from services.task_queue import new_task, enqueue, queue_meta
+from services.export import render_note_markdown, estimate_size
 from routers._utils import parse_project_id
 from templates_env import templates
 
@@ -160,6 +163,28 @@ async def set_item_project(request: Request, note_id: int, project_id: str = For
     )
     resp.headers["HX-Trigger"] = "projectsChanged"  # 사이드바/드롭다운 카운트 갱신
     return resp
+
+@router.get("/{note_id}/export")
+async def export_note(
+    note_id: int,
+    mode: str = Query("insight"),
+    download: int = Query(0),
+):
+    note = await get_note(config.DB_PATH, note_id)
+    if not note:
+        return PlainTextResponse("노트를 찾을 수 없습니다.", status_code=404)
+    if note.get("project_id"):
+        projects = await list_projects(config.DB_PATH)
+        note["project"] = next(
+            (p["name"] for p in projects if p["id"] == note["project_id"]), None
+        )
+    md = render_note_markdown(note, mode)
+    headers = {"X-Export-Chars": str(estimate_size(md)["chars"])}
+    if download:
+        fname = f"{safe_filename(note['title'])}-{mode}.md"
+        headers["Content-Disposition"] = f"attachment; filename*=UTF-8''{quote(fname)}"
+    return PlainTextResponse(md, media_type="text/markdown; charset=utf-8", headers=headers)
+
 
 @router.get("/{note_id}")
 async def get_item(request: Request, note_id: int):
