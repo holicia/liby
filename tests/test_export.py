@@ -1,5 +1,6 @@
 import json
 from services.export import render_note_markdown, estimate_size
+from services.export import render_digest_markdown
 
 
 def _base_note(**over):
@@ -83,3 +84,36 @@ def test_estimate_size():
     s = estimate_size("abcdef")
     assert s["chars"] == 6
     assert s["approx_tokens"] == 2     # ceil(6/3)
+
+
+_DIGEST = {
+    "title": "내 프로젝트 정리",
+    "summary": "프로젝트 요약.",
+    "insights": ["통합 인사이트1"],
+    "clusters": [
+        {"theme": "테마 A", "description": "A 설명", "note_ids": [1, 2]},
+        {"theme": "테마 B", "description": "", "note_ids": [3]},
+    ],
+}
+_TITLES = {1: "노트1", 2: "노트2", 3: "노트3", 4: "미분류노트"}
+
+
+def test_digest_full_lists_notes_and_leftovers():
+    md = render_digest_markdown("내프로젝트", _DIGEST, _TITLES, "full")
+    assert "# 내 프로젝트 정리" in md
+    assert "## 요약" in md
+    assert "### 테마 A" in md
+    assert "A 설명" in md
+    assert "- #1 노트1" in md and "- #2 노트2" in md
+    assert "### 기타" in md          # cluster에 없는 4번
+    assert "- #4 미분류노트" in md
+    assert "## 핵심 인사이트" in md and "- 통합 인사이트1" in md
+
+
+def test_digest_insight_themes_only():
+    md = render_digest_markdown("내프로젝트", _DIGEST, _TITLES, "insight")
+    assert "## 테마" in md
+    assert "- 테마 A" in md and "- 테마 B" in md
+    assert "노트1" not in md          # 노트 제목 나열 안 함
+    assert "A 설명" not in md         # description 생략
+    assert "## 핵심 인사이트" in md

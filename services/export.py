@@ -26,6 +26,51 @@ def estimate_size(text: str) -> dict:
     return {"chars": chars, "approx_tokens": math.ceil(chars / 3)}
 
 
+def render_digest_markdown(project_name: str, digest: dict,
+                           note_titles: dict, mode: str = "insight") -> str:
+    title = digest.get("title") or f"{project_name} 통합 정리"
+    summary = digest.get("summary") or ""
+    insights = _aslist(digest.get("insights"))
+    clusters = _aslist(digest.get("clusters"))
+
+    lines = [f"# {title}", ""]
+    if summary:
+        lines += ["## 요약", summary, ""]
+
+    if mode == "full":
+        if clusters or note_titles:
+            lines.append("## 인덱스")
+            lines.append("")
+            assigned = set()
+            for c in clusters:
+                lines.append(f"### {c.get('theme', '')}")
+                if c.get("description"):
+                    lines += [c["description"], ""]
+                for nid in c.get("note_ids", []):
+                    t = note_titles.get(nid)
+                    if t:
+                        lines.append(f"- #{nid} {t}")
+                    assigned.add(nid)
+                lines.append("")
+            leftover = [nid for nid in note_titles if nid not in assigned]
+            if leftover:
+                lines.append("### 기타")
+                for nid in leftover:
+                    lines.append(f"- #{nid} {note_titles[nid]}")
+                lines.append("")
+    else:  # insight: 테마 이름만
+        if clusters:
+            lines.append("## 테마")
+            lines += [f"- {c.get('theme', '')}" for c in clusters]
+            lines.append("")
+
+    if insights:
+        lines.append("## 핵심 인사이트")
+        lines += [f"- {i}" for i in insights]
+        lines.append("")
+    return "\n".join(lines).rstrip() + "\n"
+
+
 def render_note_markdown(note: dict, mode: str = "insight") -> str:
     return _render_full(note) if mode == "full" else _render_insight(note)
 
