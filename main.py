@@ -38,6 +38,8 @@ app.include_router(bot.router)
 
 os.makedirs(config.VAULT_PATH, exist_ok=True)
 app.mount("/vault", StaticFiles(directory=config.VAULT_PATH), name="vault")
+os.makedirs("static", exist_ok=True)
+app.mount("/static", StaticFiles(directory="static"), name="static")
 
 @app.get("/partials/input/{tab}")
 async def get_input_partial(request: Request, tab: str) -> HTMLResponse:
