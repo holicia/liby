@@ -1,5 +1,5 @@
 import pytest
-from unittest.mock import patch
+from unittest.mock import patch, AsyncMock
 from httpx import AsyncClient, ASGITransport
 from main import app
 
@@ -98,3 +98,62 @@ async def test_get_project_options_renders():
     assert resp.status_code == 200
     assert "P2" in resp.text
     assert "프로젝트 없음" in resp.text
+
+
+# --- export_digest 테스트 ---
+
+_CACHED = {
+    "digest": {"title": "T", "summary": "S", "insights": ["i"],
+               "clusters": [{"theme": "테마A", "description": "", "note_ids": [1]}]},
+    "note_count": 1, "provider": "claude-cli", "model": "m",
+    "generated_at": "2026-06-27", "is_stale": False,
+}
+
+
+@pytest.mark.asyncio
+async def test_export_digest_insight():
+    with patch("routers.projects.get_project_digest", new_callable=AsyncMock, return_value=_CACHED), \
+         patch("routers.projects.list_notes_for_digest", new_callable=AsyncMock,
+               return_value=[{"id": 1, "title": "노트1"}]), \
+         patch("routers.projects.list_projects", new_callable=AsyncMock,
+               return_value=[{"id": 7, "name": "내프로젝트"}]):
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
+            resp = await c.get("/api/projects/7/digest/export")
+    assert resp.status_code == 200
+    assert resp.headers["content-type"].startswith("text/markdown")
+    assert "## 테마" in resp.text
+    assert "X-Export-Chars" in resp.headers
+    assert resp.headers["X-Export-Chars"] == str(len(resp.text))
+
+
+@pytest.mark.asyncio
+async def test_export_digest_404_when_no_digest():
+    with patch("routers.projects.get_project_digest", new_callable=AsyncMock, return_value=None):
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
+            resp = await c.get("/api/projects/7/digest/export")
+    assert resp.status_code == 404
+
+
+@pytest.mark.asyncio
+async def test_export_digest_download_header():
+    with patch("routers.projects.get_project_digest", new_callable=AsyncMock, return_value=_CACHED), \
+         patch("routers.projects.list_notes_for_digest", new_callable=AsyncMock,
+               return_value=[{"id": 1, "title": "노트1"}]), \
+         patch("routers.projects.list_projects", new_callable=AsyncMock,
+               return_value=[{"id": 7, "name": "내프로젝트"}]):
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
+            resp = await c.get("/api/projects/7/digest/export?mode=full&download=1")
+    assert resp.status_code == 200
+    assert "attachment" in resp.headers["content-disposition"]
+
+
+@pytest.mark.asyncio
+async def test_digest_panel_renders_export_bar():
+    with patch("routers.projects.get_project_digest", new_callable=AsyncMock, return_value=_CACHED), \
+         patch("routers.projects.list_notes_for_digest", new_callable=AsyncMock,
+               return_value=[{"id": 1, "title": "노트1"}]):
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
+            resp = await c.get("/api/projects/7/digest")
+    assert resp.status_code == 200
+    assert 'id="export-bar-digest-7"' in resp.text
+    assert "/api/projects/7/digest/export" in resp.text

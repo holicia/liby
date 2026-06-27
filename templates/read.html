@@ -75,6 +75,8 @@
   </style>
   <script src="https://unpkg.com/htmx.org@1.9.12"></script>
   <script src="https://www.youtube.com/iframe_api"></script>
+  <script>window.EXPORT_WARN_CHARS = {{ export_warn_chars }};</script>
+  <script src="/static/export.js" defer></script>
 </head>
 <body class="bg-surface text-body">
 {% from "macros.html" import ref_chips %}
@@ -89,6 +91,18 @@
   {% if note.source_url %}
   <a href="{{ note.source_url }}" target="_blank" class="text-xs text-muted hover:text-brand">{% if video_id %}원본 영상 ↗{% else %}원본 ↗{% endif %}</a>
   {% endif %}
+  <div class="hidden sm:flex items-center gap-1.5" id="export-bar-{{ note.id }}" data-mode="insight">
+    <div class="inline-flex rounded-md border border-line-3 overflow-hidden text-[11px]">
+      <button type="button" data-m="insight" onclick="setExportMode('export-bar-{{ note.id }}', 'insight')"
+              class="px-2 py-1 bg-brand-tint text-brand font-semibold">압축</button>
+      <button type="button" data-m="full" onclick="setExportMode('export-bar-{{ note.id }}', 'full')"
+              class="px-2 py-1 text-muted hover:text-brand">전체</button>
+    </div>
+    <button type="button" onclick="copyExportFromBar('export-bar-{{ note.id }}', '/api/items/{{ note.id }}/export')"
+            class="text-[11.5px] border border-line-3 bg-card rounded-md px-2 py-1 text-ink-3 hover:text-brand">📋 복사</button>
+    <button type="button" onclick="downloadExportFromBar('export-bar-{{ note.id }}', '/api/items/{{ note.id }}/export')"
+            class="text-[11.5px] border border-line-3 bg-card rounded-md px-2 py-1 text-ink-3 hover:text-brand">⬇ .md</button>
+  </div>
 </header>
 
 <!-- 본문 좌우 분할 (영상 노트) / 단일 컬럼 (PDF·논문) -->

@@ -466,3 +466,61 @@ async def test_modal_header_stacks_vertically_on_mobile():
             resp = await c.get("/api/items/1/detail")
     assert resp.status_code == 200
     assert "flex flex-col md:flex-row items-start" in resp.text
+
+
+@pytest.mark.asyncio
+async def test_export_note_insight_default():
+    note = {**MOCK_NOTE, "summary_mode": "detailed", "sections": [],
+            "paragraphs": [], "insights": ["인사이트A"], "questions_raised": []}
+    with patch("routers.items.get_note", new_callable=AsyncMock, return_value=note), \
+         patch("routers.items.list_projects", new_callable=AsyncMock, return_value=[]):
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
+            resp = await c.get("/api/items/1/export")
+    assert resp.status_code == 200
+    assert resp.headers["content-type"].startswith("text/markdown")
+    assert "# 테스트" in resp.text
+    assert "## 인사이트" in resp.text
+    assert "---" not in resp.text          # insight 기본 → frontmatter 없음
+    assert "X-Export-Chars" in resp.headers
+    assert resp.headers["X-Export-Chars"] == str(len(resp.text))
+
+
+@pytest.mark.asyncio
+async def test_export_note_full_has_frontmatter():
+    with patch("routers.items.get_note", new_callable=AsyncMock, return_value=MOCK_NOTE), \
+         patch("routers.items.list_projects", new_callable=AsyncMock, return_value=[]):
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
+            resp = await c.get("/api/items/1/export?mode=full")
+    assert resp.status_code == 200
+    assert resp.text.startswith("---")
+
+
+@pytest.mark.asyncio
+async def test_export_note_download_sets_attachment_header():
+    with patch("routers.items.get_note", new_callable=AsyncMock, return_value=MOCK_NOTE), \
+         patch("routers.items.list_projects", new_callable=AsyncMock, return_value=[]):
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
+            resp = await c.get("/api/items/1/export?download=1")
+    assert resp.status_code == 200
+    assert "attachment" in resp.headers["content-disposition"]
+    assert "filename*=UTF-8''" in resp.headers["content-disposition"]
+
+
+@pytest.mark.asyncio
+async def test_export_note_404_when_missing():
+    with patch("routers.items.get_note", new_callable=AsyncMock, return_value=None):
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
+            resp = await c.get("/api/items/999/export")
+    assert resp.status_code == 404
+
+
+@pytest.mark.asyncio
+async def test_modal_renders_export_bar():
+    with patch("routers.items.get_note", new_callable=AsyncMock, return_value=MOCK_NOTE), \
+         patch("routers.items.list_projects", new_callable=AsyncMock, return_value=[]):
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
+            resp = await c.get("/api/items/1/detail")
+    assert resp.status_code == 200
+    assert 'id="export-bar-1"' in resp.text
+    assert "copyExportFromBar('export-bar-1', '/api/items/1/export')" in resp.text
+    assert "downloadExportFromBar('export-bar-1', '/api/items/1/export')" in resp.text

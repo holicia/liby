@@ -14,6 +14,18 @@
             hx-indicator="#digest-spinner"
             class="text-[10px] text-muted hover:text-brand"
             title="다시 정리">↻ 다시 정리</button>
+    <div class="flex items-center gap-1 ml-1" id="export-bar-digest-{{ project_id }}" data-mode="insight">
+      <div class="inline-flex rounded-md border border-line-3 overflow-hidden text-[10px]">
+        <button type="button" data-m="insight" onclick="setExportMode('export-bar-digest-{{ project_id }}', 'insight')"
+                class="px-1.5 py-0.5 bg-brand-tint text-brand font-semibold">압축</button>
+        <button type="button" data-m="full" onclick="setExportMode('export-bar-digest-{{ project_id }}', 'full')"
+                class="px-1.5 py-0.5 text-muted hover:text-brand">전체</button>
+      </div>
+      <button type="button" onclick="copyExportFromBar('export-bar-digest-{{ project_id }}', '/api/projects/{{ project_id }}/digest/export')"
+              class="text-[10px] text-muted hover:text-brand px-1" title="마크다운 복사">📋</button>
+      <button type="button" onclick="downloadExportFromBar('export-bar-digest-{{ project_id }}', '/api/projects/{{ project_id }}/digest/export')"
+              class="text-[10px] text-muted hover:text-brand px-1" title=".md 다운로드">⬇</button>
+    </div>
   </div>
 
   {# 1. 요약 #}

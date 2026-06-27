@@ -1,10 +1,12 @@
-from fastapi import APIRouter, Form, HTTPException, Request
-from fastapi.responses import HTMLResponse
+from fastapi import APIRouter, Form, HTTPException, Request, Query
+from fastapi.responses import HTMLResponse, PlainTextResponse
+from urllib.parse import quote
+from services.export import render_digest_markdown, estimate_size
 import aiosqlite
 import config
 from services.storage import (
     list_projects, unassigned_count, create_project, rename_project, delete_project,
-    list_notes_for_digest, save_project_digest, get_project_digest,
+    list_notes_for_digest, save_project_digest, get_project_digest, safe_filename,
 )
 from templates_env import templates
 
@@ -94,6 +96,28 @@ async def _render_digest_panel(request: Request, project_id: int,
 async def get_digest(request: Request, project_id: int):
     cached = await get_project_digest(config.DB_PATH, project_id)
     return await _render_digest_panel(request, project_id, cached)
+
+
+@router.get("/{project_id}/digest/export")
+async def export_digest(
+    project_id: int,
+    mode: str = Query("insight"),
+    download: int = Query(0),
+):
+    mode = mode if mode in ("full", "insight") else "insight"
+    cached = await get_project_digest(config.DB_PATH, project_id)
+    if not cached:
+        return PlainTextResponse("다이제스트가 없습니다.", status_code=404)
+    notes = await list_notes_for_digest(config.DB_PATH, project_id)
+    note_titles = {n["id"]: n["title"] for n in notes}
+    projects = await list_projects(config.DB_PATH)
+    pname = next((p["name"] for p in projects if p["id"] == project_id), "프로젝트")
+    md = render_digest_markdown(pname, cached["digest"], note_titles, mode)
+    headers = {"X-Export-Chars": str(estimate_size(md)["chars"])}
+    if download:
+        fname = f"{safe_filename(pname)}-digest-{mode}.md"
+        headers["Content-Disposition"] = f"attachment; filename*=UTF-8''{quote(fname)}"
+    return PlainTextResponse(md, media_type="text/markdown; charset=utf-8", headers=headers)
 
 
 @router.post("/{project_id}/digest")

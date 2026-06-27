@@ -14,6 +14,7 @@ BRIDGE_CWD: str = os.getenv("BRIDGE_CWD", "/workspace/liby-runs")
 BRIDGE_TIMEOUT_SEC: int = int(os.getenv("BRIDGE_TIMEOUT_SEC", "900"))
 VAULT_PATH: str = os.getenv("VAULT_PATH", "./vault")
 DB_PATH: str = os.getenv("DB_PATH", "./liby.db")
+EXPORT_WARN_CHARS: int = int(os.getenv("EXPORT_WARN_CHARS", "40000"))
 
 # Discord 봇 + 외부 열람(Tailscale). 토큰 비어 있으면 봇 비활성.
 # 권한은 전용 비공개 채널 기준 — 지정 채널(DISCORD_LIBY_CHANNEL_ID)의 메시지에만 반응.

@@ -116,6 +116,21 @@
       <span class="ml-auto font-mono text-[11px] text-muted-2">${{ "%.4f"|format(note.api_cost_usd or 0) }}</span>
     </div>
 
+    <!-- 내보내기 -->
+    <div class="flex items-center gap-1.5 flex-wrap mb-4" id="export-bar-{{ note.id }}" data-mode="insight">
+      <span class="text-[10px] font-bold uppercase tracking-widest text-muted-2 mr-1">내보내기</span>
+      <div class="inline-flex rounded-md border border-line-3 overflow-hidden text-[11px]">
+        <button type="button" data-m="insight" onclick="setExportMode('export-bar-{{ note.id }}', 'insight')"
+                class="px-2 py-1 bg-brand-tint text-brand font-semibold">압축</button>
+        <button type="button" data-m="full" onclick="setExportMode('export-bar-{{ note.id }}', 'full')"
+                class="px-2 py-1 text-muted hover:text-brand">전체</button>
+      </div>
+      <button type="button" onclick="copyExportFromBar('export-bar-{{ note.id }}', '/api/items/{{ note.id }}/export')"
+              class="text-[11.5px] bg-inset border border-line-3 rounded-md px-2 py-1 text-ink-3 hover:text-brand hover:border-brand transition-colors">📋 복사</button>
+      <button type="button" onclick="downloadExportFromBar('export-bar-{{ note.id }}', '/api/items/{{ note.id }}/export')"
+              class="text-[11.5px] bg-inset border border-line-3 rounded-md px-2 py-1 text-ink-3 hover:text-brand hover:border-brand transition-colors">⬇ .md</button>
+    </div>
+
     <hr class="border-line mb-4">
 
     <!-- 요약 -->
