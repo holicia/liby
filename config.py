@@ -14,6 +14,10 @@ BRIDGE_CWD: str = os.getenv("BRIDGE_CWD", "/workspace/liby-runs")
 BRIDGE_TIMEOUT_SEC: int = int(os.getenv("BRIDGE_TIMEOUT_SEC", "900"))
 VAULT_PATH: str = os.getenv("VAULT_PATH", "./vault")
 DB_PATH: str = os.getenv("DB_PATH", "./liby.db")
+# YouTube 추출 쿠키(차단 우회). 컨테이너는 /data 마운트 안. 파일 없으면 비활성.
+YOUTUBE_COOKIES_FILE: str = os.getenv("YOUTUBE_COOKIES_FILE", "/data/cookies.txt")
+YOUTUBE_RETRY_ATTEMPTS: int = int(os.getenv("YOUTUBE_RETRY_ATTEMPTS", "3"))
+TASK_RETRY_BACKOFF_SEC: float = float(os.getenv("TASK_RETRY_BACKOFF_SEC", "8"))
 EXPORT_WARN_CHARS: int = int(os.getenv("EXPORT_WARN_CHARS", "40000"))
 
 # Discord 봇 + 외부 열람(Tailscale). 토큰 비어 있으면 봇 비활성.

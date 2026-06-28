@@ -4,6 +4,46 @@ import re
 import urllib.request
 import fitz
 import yt_dlp
+import config
+from services.yt_cookies import cookies_path, cookie_opener
+
+
+class YouTubeBlockedError(RuntimeError):
+    """YouTube가 rate-limit/봇 차단으로 추출을 막은 경우."""
+
+
+_BLOCK_SIGNS = ("HTTP Error 429", "Too Many Requests", "confirm you're not a bot")
+
+
+def _translate_block(e: Exception) -> Exception:
+    """차단 시그니처면 YouTubeBlockedError(한국어 안내)로, 아니면 원본 그대로."""
+    msg = str(e)
+    if any(s in msg for s in _BLOCK_SIGNS):
+        hint = "쿠키 미설정" if cookies_path() is None else "쿠키 만료 가능성"
+        return YouTubeBlockedError(
+            f"YouTube가 요청을 차단/제한했습니다({hint}). "
+            f"data/cookies.txt를 설정/갱신하거나 잠시 후 다시 시도하세요."
+        )
+    return e
+
+
+def _ydl_opts(**extra) -> dict:
+    """공용 yt-dlp 옵션. 쿠키 있으면 cookiefile 주입, 429는 yt-dlp 내장 재시도."""
+    opts = {
+        "skip_download": True, "quiet": True, "no_warnings": True,
+        "extractor_retries": config.YOUTUBE_RETRY_ATTEMPTS,  # yt-dlp 기본(3)과 동일 — 429 내장 재시도 명시용
+    }
+    cp = cookies_path()
+    if cp:
+        opts["cookiefile"] = cp
+    opts.update(extra)
+    return opts
+
+
+def _urlopen(req, timeout: int = 30):
+    """쿠키 opener가 있으면 그것으로, 없으면 기본 urlopen으로 요청."""
+    opener = cookie_opener()
+    return opener.open(req, timeout=timeout) if opener else urllib.request.urlopen(req, timeout=timeout)
 
 
 def _extract_video_id(url: str) -> str:
@@ -64,29 +104,36 @@ def segments_to_transcript(segments: list[dict]) -> str:
 
 
 def _fetch_transcript_sync(video_id: str) -> str:
-    ydl_opts = {"skip_download": True, "quiet": True, "no_warnings": True}
-    with yt_dlp.YoutubeDL(ydl_opts) as ydl:
-        info = ydl.extract_info(f"https://www.youtube.com/watch?v={video_id}", download=False)
+    try:
+        with yt_dlp.YoutubeDL(_ydl_opts()) as ydl:
+            info = ydl.extract_info(f"https://www.youtube.com/watch?v={video_id}", download=False)
 
-    subs = info.get("subtitles", {})
-    auto_subs = info.get("automatic_captions", {})
+        subs = info.get("subtitles", {})
+        auto_subs = info.get("automatic_captions", {})
 
-    chosen = None
-    for lang in ["ko", "en"]:
-        if lang in subs:
-            chosen = subs[lang]
-            break
-        if lang in auto_subs:
-            chosen = auto_subs[lang]
-            break
+        chosen = None
+        for lang in ["ko", "en"]:
+            if lang in subs:
+                chosen = subs[lang]
+                break
+            if lang in auto_subs:
+                chosen = auto_subs[lang]
+                break
 
-    if not chosen:
-        raise ValueError(f"트랜스크립트를 찾을 수 없습니다: {video_id}")
+        if not chosen:
+            raise ValueError(f"트랜스크립트를 찾을 수 없습니다: {video_id}")
 
-    j3 = next((s for s in chosen if s.get("ext") == "json3"), chosen[0])
-    req = urllib.request.Request(j3["url"], headers={"User-Agent": "Mozilla/5.0"})
-    with urllib.request.urlopen(req, timeout=30) as resp:
-        raw = resp.read().decode("utf-8")
+        j3 = next((s for s in chosen if s.get("ext") == "json3"), chosen[0])
+        req = urllib.request.Request(j3["url"], headers={"User-Agent": "Mozilla/5.0"})
+        with _urlopen(req) as resp:
+            raw = resp.read().decode("utf-8")
+    except ValueError:
+        raise
+    except Exception as e:
+        translated = _translate_block(e)
+        if translated is e:
+            raise
+        raise translated from e
 
     data = json.loads(raw)
     texts = [
@@ -136,29 +183,36 @@ async def extract_youtube(url: str) -> tuple[str, str]:
 
 
 def _fetch_full_sync(video_id: str) -> dict:
-    ydl_opts = {"skip_download": True, "quiet": True, "no_warnings": True}
-    with yt_dlp.YoutubeDL(ydl_opts) as ydl:
-        info = ydl.extract_info(f"https://www.youtube.com/watch?v={video_id}", download=False)
+    try:
+        with yt_dlp.YoutubeDL(_ydl_opts()) as ydl:
+            info = ydl.extract_info(f"https://www.youtube.com/watch?v={video_id}", download=False)
 
-    native_chapters = _parse_native_chapters(info.get("chapters"))
+        native_chapters = _parse_native_chapters(info.get("chapters"))
 
-    subs = info.get("subtitles", {})
-    auto_subs = info.get("automatic_captions", {})
-    chosen = None
-    for lang in ["ko", "en"]:
-        if lang in subs:
-            chosen = subs[lang]
-            break
-        if lang in auto_subs:
-            chosen = auto_subs[lang]
-            break
-    if not chosen:  # None 또는 빈 리스트 모두 여기서 차단 → 아래 chosen[0] 안전
-        raise ValueError(f"트랜스크립트를 찾을 수 없습니다: {video_id}")
+        subs = info.get("subtitles", {})
+        auto_subs = info.get("automatic_captions", {})
+        chosen = None
+        for lang in ["ko", "en"]:
+            if lang in subs:
+                chosen = subs[lang]
+                break
+            if lang in auto_subs:
+                chosen = auto_subs[lang]
+                break
+        if not chosen:
+            raise ValueError(f"트랜스크립트를 찾을 수 없습니다: {video_id}")
 
-    j3 = next((s for s in chosen if s.get("ext") == "json3"), chosen[0])
-    req = urllib.request.Request(j3["url"], headers={"User-Agent": "Mozilla/5.0"})
-    with urllib.request.urlopen(req, timeout=30) as resp:
-        data = json.loads(resp.read().decode("utf-8"))
+        j3 = next((s for s in chosen if s.get("ext") == "json3"), chosen[0])
+        req = urllib.request.Request(j3["url"], headers={"User-Agent": "Mozilla/5.0"})
+        with _urlopen(req) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+    except ValueError:
+        raise
+    except Exception as e:
+        translated = _translate_block(e)
+        if translated is e:
+            raise
+        raise translated from e
 
     segments = _build_segments(data)
     text = " ".join(s["text"] for s in segments)
@@ -176,10 +230,9 @@ async def extract_youtube_full(url: str) -> dict:
 
 
 def _fetch_youtube_title_sync(url: str) -> str | None:
-    """yt-dlp 메타데이터로 영상 제목만 가져온다(자막/포맷 처리 생략으로 빠름). 실패 시 None."""
+    """yt-dlp 메타데이터로 영상 제목만 가져온다(빠름). 실패 시 None."""
     try:
-        opts = {"skip_download": True, "quiet": True, "no_warnings": True, "extract_flat": True}
-        with yt_dlp.YoutubeDL(opts) as ydl:
+        with yt_dlp.YoutubeDL(_ydl_opts(extract_flat=True)) as ydl:
             info = ydl.extract_info(url, download=False, process=False)
         return info.get("title")
     except Exception:

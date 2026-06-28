@@ -58,6 +58,29 @@
   <h1 class="text-sm font-medium text-ink-3">API 사용 현황</h1>
 </header>
 
+{% if cookie_status %}
+{% set cs = cookie_status %}
+<div class="max-w-5xl mx-auto px-5 pt-4">
+  <div class="rounded-xl border px-4 py-3 text-[13px] flex items-center gap-2
+    {% if cs.state in ['missing','expired','invalid'] %}border-red-300 bg-red-50 text-red-700 dark:border-red-800 dark:bg-red-900/20 dark:text-red-400
+    {% elif cs.state == 'expiring' %}border-yellow-300 bg-yellow-50 text-yellow-700 dark:border-yellow-800 dark:bg-yellow-900/20 dark:text-yellow-400
+    {% else %}border-line-3 bg-card text-ink-3{% endif %}">
+    <span class="font-semibold">YouTube 쿠키</span>
+    {% if cs.state == 'ok' %}
+      <span>✅ 설정됨 — 만료 {{ cs.expiry_kst or '세션' }} (수정 {{ cs.mtime_kst }})</span>
+    {% elif cs.state == 'expiring' %}
+      <span>⚠️ 곧 만료 — {{ cs.expiry_kst }}. 차단 전에 다시 export 권장</span>
+    {% elif cs.state == 'expired' %}
+      <span>⛔ 만료됨 — 브라우저에서 cookies.txt를 다시 export 하세요</span>
+    {% elif cs.state == 'invalid' %}
+      <span>⚠️ 파일을 읽을 수 없음 — Netscape cookies.txt 형식 확인</span>
+    {% else %}
+      <span>⚠️ 미설정 — 차단 위험. data/cookies.txt를 추가하면 YouTube 차단을 줄입니다</span>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+
 <div class="p-4 max-w-screen-lg mx-auto space-y-6">
 
   <!-- 누적 카드 -->

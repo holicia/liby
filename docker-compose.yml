@@ -8,6 +8,7 @@ services:
     environment:
       DB_PATH: /data/liby.db
       VAULT_PATH: /data/vault
+      YOUTUBE_COOKIES_FILE: ${YOUTUBE_COOKIES_FILE:-/data/cookies.txt}
       DEFAULT_AI_PROVIDER: ${DEFAULT_AI_PROVIDER:-claude-cli}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
