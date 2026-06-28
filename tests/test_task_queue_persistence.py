@@ -15,6 +15,7 @@ async def _isolated(monkeypatch, tmp_path):
     db_path = str(tmp_path / "tq.db")
     await init_db(db_path)
     monkeypatch.setattr("config.DB_PATH", db_path)
+    monkeypatch.setattr("config.TASK_RETRY_BACKOFF_SEC", 0)   # 추가: 워커 테스트 속도 보존
     tq._reset_for_tests()
     yield db_path
     tq._reset_for_tests()
@@ -308,3 +309,16 @@ async def test_dismiss_running_task_refused(_isolated):
 async def test_dismiss_unknown_id_returns_false(_isolated):
     """존재하지 않는 id dismiss → False."""
     assert await tq.dismiss_task("nope") is False
+
+
+@pytest.mark.asyncio
+async def test_retry_backoff_sleeps_configured_seconds(monkeypatch):
+    monkeypatch.setattr("config.TASK_RETRY_BACKOFF_SEC", 3.5)
+    slept = []
+
+    async def fake_sleep(d):
+        slept.append(d)
+
+    monkeypatch.setattr(tq.asyncio, "sleep", fake_sleep)
+    await tq._retry_backoff(1)
+    assert slept == [3.5]

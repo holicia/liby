@@ -106,6 +106,11 @@ async def enqueue(task: AnalysisTask, coro_fn: DoWork | None = None) -> None:
     await _queue.put((task, coro_fn))
 
 
+async def _retry_backoff(attempts: int) -> None:
+    """자동 재시도 전 대기. 429/일시 차단이 즉시 재시도로 또 막히는 것을 방지."""
+    await asyncio.sleep(config.TASK_RETRY_BACKOFF_SEC)
+
+
 async def run_worker() -> None:
     global _is_running
     log = logging.getLogger(__name__)
@@ -156,7 +161,8 @@ async def run_worker() -> None:
             )
             task.error = str(e)
             if task.attempts < MAX_ATTEMPTS and persisted:
-                # 자동 재시도 — 다시 큐에 넣음. attempts는 보존(다음 진입 시 +1).
+                # 자동 재시도 — 백오프 후 다시 큐에 넣음. attempts는 보존(다음 진입 시 +1).
+                await _retry_backoff(task.attempts)
                 task.status = "queued"
                 task.progress = "재시도 대기 중..."
                 # 인메모리 큐 재투입; coro_fn=None으로 builder 재구성
