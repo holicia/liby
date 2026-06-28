@@ -159,6 +159,7 @@ def test_ydl_opts_includes_retries_and_no_cookie_by_default(monkeypatch):
     opts = extractor._ydl_opts()
     assert opts["skip_download"] is True
     assert opts["extractor_retries"] == config.YOUTUBE_RETRY_ATTEMPTS
+    assert opts["ignore_no_formats_error"] is True  # 자막만 필요 — 포맷 없음에도 진행
     assert "cookiefile" not in opts
 
 
