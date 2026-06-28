@@ -320,5 +320,5 @@ async def test_retry_backoff_sleeps_configured_seconds(monkeypatch):
         slept.append(d)
 
     monkeypatch.setattr(tq.asyncio, "sleep", fake_sleep)
-    await tq._retry_backoff(1)
+    await tq._retry_backoff()
     assert slept == [3.5]

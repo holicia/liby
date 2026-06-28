@@ -12,8 +12,7 @@ class YouTubeBlockedError(RuntimeError):
     """YouTube가 rate-limit/봇 차단으로 추출을 막은 경우."""
 
 
-_BLOCK_SIGNS = ("HTTP Error 429", "Too Many Requests",
-                "Sign in to confirm", "confirm you're not a bot")
+_BLOCK_SIGNS = ("HTTP Error 429", "Too Many Requests", "confirm you're not a bot")
 
 
 def _translate_block(e: Exception) -> Exception:
@@ -32,7 +31,7 @@ def _ydl_opts(**extra) -> dict:
     """공용 yt-dlp 옵션. 쿠키 있으면 cookiefile 주입, 429는 yt-dlp 내장 재시도."""
     opts = {
         "skip_download": True, "quiet": True, "no_warnings": True,
-        "extractor_retries": config.YOUTUBE_RETRY_ATTEMPTS,
+        "extractor_retries": config.YOUTUBE_RETRY_ATTEMPTS,  # yt-dlp 기본(3)과 동일 — 429 내장 재시도 명시용
     }
     cp = cookies_path()
     if cp:

@@ -186,3 +186,11 @@ def test_translate_block_passes_through_other_errors():
     from services.extractor import _translate_block
     orig = Exception("ERROR: [youtube] x: Video unavailable")
     assert _translate_block(orig) is orig
+
+
+def test_translate_block_passes_through_age_restriction():
+    from services.extractor import _translate_block, YouTubeBlockedError
+    age = Exception("ERROR: [youtube] x: Sign in to confirm your age")
+    assert _translate_block(age) is age          # 차단 아님 → 원본 그대로
+    bot = Exception("Sign in to confirm you're not a bot")
+    assert isinstance(_translate_block(bot), YouTubeBlockedError)   # 봇차단은 여전히 매칭
