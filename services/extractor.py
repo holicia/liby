@@ -32,6 +32,9 @@ def _ydl_opts(**extra) -> dict:
     opts = {
         "skip_download": True, "quiet": True, "no_warnings": True,
         "extractor_retries": config.YOUTUBE_RETRY_ATTEMPTS,  # yt-dlp 기본(3)과 동일 — 429 내장 재시도 명시용
+        # 자막만 필요 — 영상 포맷이 없거나(YouTube 포맷 게이팅) 선택 실패해도
+        # extract_info가 죽지 않고 subtitles/automatic_captions를 반환하게 한다.
+        "ignore_no_formats_error": True,
     }
     cp = cookies_path()
     if cp:
