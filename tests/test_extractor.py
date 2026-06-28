@@ -150,3 +150,39 @@ def test_chunk_for_llm_splits_on_line_boundary():
         assert "\n" in ch or len(ch) <= 50
     # 합치면 원본
     assert "\n".join(chunks) == text
+
+
+def test_ydl_opts_includes_retries_and_no_cookie_by_default(monkeypatch):
+    import config
+    from services import extractor
+    monkeypatch.setattr(config, "YOUTUBE_COOKIES_FILE", "/no/such/cookies.txt")
+    opts = extractor._ydl_opts()
+    assert opts["skip_download"] is True
+    assert opts["extractor_retries"] == config.YOUTUBE_RETRY_ATTEMPTS
+    assert "cookiefile" not in opts
+
+
+def test_ydl_opts_adds_cookiefile_when_present(monkeypatch, tmp_path):
+    import config
+    from services import extractor
+    p = tmp_path / "cookies.txt"
+    p.write_text("# Netscape HTTP Cookie File\n", encoding="utf-8")
+    monkeypatch.setattr(config, "YOUTUBE_COOKIES_FILE", str(p))
+    opts = extractor._ydl_opts(extract_flat=True)
+    assert opts["cookiefile"] == str(p)
+    assert opts["extract_flat"] is True
+
+
+def test_translate_block_maps_429_signatures():
+    from services.extractor import _translate_block, YouTubeBlockedError
+    for msg in ["HTTP Error 429: Too Many Requests",
+                "ERROR: [youtube] x: Sign in to confirm you're not a bot"]:
+        out = _translate_block(Exception(msg))
+        assert isinstance(out, YouTubeBlockedError)
+        assert "cookies.txt" in str(out)
+
+
+def test_translate_block_passes_through_other_errors():
+    from services.extractor import _translate_block
+    orig = Exception("ERROR: [youtube] x: Video unavailable")
+    assert _translate_block(orig) is orig
