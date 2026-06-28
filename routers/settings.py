@@ -4,6 +4,7 @@ from zoneinfo import ZoneInfo
 from fastapi import APIRouter, Request
 import config
 from templates_env import templates
+from services.yt_cookies import cookie_status
 
 router = APIRouter(prefix="/api/settings", tags=["settings"])
 
@@ -71,5 +72,6 @@ async def usage_report(request: Request):
             "monthly": monthly,
             "daily_max": daily_max,
             "monthly_max": monthly_max,
+            "cookie_status": cookie_status(),
         },
     )

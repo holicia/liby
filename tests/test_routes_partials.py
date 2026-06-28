@@ -309,3 +309,34 @@ async def test_index_prevents_ios_input_zoom():
     assert resp.status_code == 200
     assert "max-width: 767px" in resp.text
     assert "font-size: 16px" in resp.text
+
+
+@pytest.mark.asyncio
+async def test_usage_renders_cookie_status_missing(monkeypatch, tmp_path):
+    from models import init_db
+    db = str(tmp_path / "u.db")
+    await init_db(db)
+    monkeypatch.setattr(config, "DB_PATH", db)
+    missing = {"state": "missing", "path": "/data/cookies.txt", "configured": True,
+               "exists": False, "mtime_kst": None, "expiry_kst": None}
+    with patch("routers.settings.cookie_status", return_value=missing):
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
+            resp = await c.get("/api/settings/usage")
+    assert resp.status_code == 200
+    assert "YouTube 쿠키" in resp.text
+    assert "미설정" in resp.text
+
+
+@pytest.mark.asyncio
+async def test_usage_renders_cookie_status_ok(monkeypatch, tmp_path):
+    from models import init_db
+    db = str(tmp_path / "u2.db")
+    await init_db(db)
+    monkeypatch.setattr(config, "DB_PATH", db)
+    ok = {"state": "ok", "path": "/data/cookies.txt", "configured": True,
+          "exists": True, "mtime_kst": "2026-06-28 10:00", "expiry_kst": "2026-12-31"}
+    with patch("routers.settings.cookie_status", return_value=ok):
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
+            resp = await c.get("/api/settings/usage")
+    assert resp.status_code == 200
+    assert "2026-12-31" in resp.text   # 만료일 표시
