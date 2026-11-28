@@ -1,4 +1,5 @@
 from services.obsidian import clean_tags, render_obsidian_note
+from services.pdf_figures import attach_figures_to_sections, build_gallery_section
 
 
 def make_note(**over):
@@ -51,11 +52,21 @@ def test_paragraphs_used_when_no_sections():
     assert "## 인사이트\n- i" in md and "## 탐구할 질문\n- q" in md
 
 
-def test_image_only_section_is_skipped():
-    gallery = {"heading": "그림 모음", "subsections": [
-        {"heading": "Figures", "items": [{"image": {"file": "s/fig1.png"}}]}]}
+def test_figure_gallery_is_skipped():
+    figures = [{"n": 1, "file": "s/fig1.png", "caption": "Fig. 1 캡션", "page": 1}]
+    gallery = build_gallery_section(figures, placed=set())
     md = render_obsidian_note(make_note(sections=[gallery]), "2026-11-28")
-    assert "그림 모음" not in md and "Figures" not in md and "## 상세 내용" not in md
+    for part in ("주요 그림", "본문에서 다루지 못한 그림", "Fig. 1 캡션", "## 상세 내용"):
+        assert part not in md
+
+
+def test_body_text_with_placed_figure_is_kept():
+    sections = [{"heading": "1. A", "subsections": [{"heading": "1.1 B", "items": [
+        {"text": "그림을 설명하는 본문", "figure": 1}]}]}]
+    attach_figures_to_sections(
+        sections, [{"n": 1, "file": "s/fig1.png", "caption": "Fig. 1 캡션"}])
+    md = render_obsidian_note(make_note(sections=sections), "2026-11-28")
+    assert "그림을 설명하는 본문" in md
 
 
 def test_text_note_has_no_url_source():

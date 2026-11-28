@@ -45,7 +45,11 @@ def _quote_lines(entry: dict) -> list[str]:
 
 
 def _item_lines(item: dict) -> list[str]:
-    """섹션 항목 하나를 렌더링. 글이 없는 항목(그림만 있는 항목)은 빈 리스트."""
+    """섹션 항목 하나를 렌더링. 글이 없거나 그림 설명뿐인 항목은 빈 리스트."""
+    # 그림은 옮기지 않으므로 갤러리 항목(본문 == 그림 설명)은 의미가 없다.
+    image = item.get("image")
+    if image and item.get("text") == image.get("caption"):
+        return []
     if "text" in item:
         lines = ([item["text"]] if item["text"] else []) + _quote_lines(item)
     elif item.get("lead") or item.get("bullets"):
