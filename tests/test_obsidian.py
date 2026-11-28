@@ -100,3 +100,48 @@ def test_filename_is_safe(tmp_path):
 
     empty = os.path.basename(write_obsidian_note(make_note(title="///"), str(tmp_path)))
     assert empty == "untitled.md"
+
+
+import config
+from services.ai.base import SummaryResult
+from services.storage import save_note, upgrade_to_detailed, delete_note, get_note
+
+
+def make_result(**over):
+    kw = dict(title="노트", language="ko", word_count=1, reading_time_min=1, sections=[],
+              summary="요약", key_points=["핵심"], tags=["AI"], suggested_topic="",
+              summary_mode="quick", cost_usd=0.0, models_used=["m"])
+    kw.update(over)
+    return SummaryResult(**kw)
+
+
+async def _save(db_path, tmp_path):
+    return await save_note(db_path, str(tmp_path / "vault"), "youtube",
+                           "https://youtu.be/abc", make_result(), "claude-cli")
+
+
+async def test_disabled_by_default(db_path, tmp_path):
+    await _save(db_path, tmp_path)
+    assert [p for p in tmp_path.rglob("*.md") if "vault" not in p.parts] == []
+
+
+async def test_save_upgrade_delete(db_path, tmp_path, monkeypatch):
+    out = tmp_path / "obsidian"
+    monkeypatch.setattr(config, "OBSIDIAN_EXPORT_DIR", str(out))
+    note_id = await _save(db_path, tmp_path)
+    original = (out / "노트.md").read_text(encoding="utf-8")
+    await upgrade_to_detailed(db_path, note_id, make_result(
+        summary_mode="detailed", insights=["새 인사이트"]))
+    assert (out / "노트.md").read_text(encoding="utf-8") == original
+    assert "새 인사이트" in (out / "노트 (상세).md").read_text(encoding="utf-8")
+    await delete_note(db_path, note_id)
+    assert sorted(p.name for p in out.iterdir()) == ["노트 (상세).md", "노트.md"]
+
+
+async def test_export_failure_does_not_fail_save(db_path, tmp_path, monkeypatch, caplog):
+    blocker = tmp_path / "blocker"
+    blocker.write_text("폴더가 아님", encoding="utf-8")
+    monkeypatch.setattr(config, "OBSIDIAN_EXPORT_DIR", str(blocker))
+    note_id = await _save(db_path, tmp_path)
+    assert (await get_note(db_path, note_id))["title"] == "노트"
+    assert "Obsidian" in caplog.text
