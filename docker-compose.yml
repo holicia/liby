@@ -8,6 +8,8 @@ services:
     environment:
       DB_PATH: /data/liby.db
       VAULT_PATH: /data/vault
+      # OBSIDIAN_HOST_DIR을 설정한 경우에만 Obsidian 내보내기 활성
+      OBSIDIAN_EXPORT_DIR: ${OBSIDIAN_HOST_DIR:+/obsidian}
       YOUTUBE_COOKIES_FILE: ${YOUTUBE_COOKIES_FILE:-/data/cookies.txt}
       DEFAULT_AI_PROVIDER: ${DEFAULT_AI_PROVIDER:-claude-cli}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
@@ -24,6 +26,7 @@ services:
       BOT_API_TOKEN: ${BOT_API_TOKEN:-}
     volumes:
       - ./data:/data
+      - ${OBSIDIAN_HOST_DIR:-./data/obsidian}:/obsidian
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/').status==200 else 1)"]
       interval: 30s
