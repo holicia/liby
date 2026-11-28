@@ -1,11 +1,19 @@
 """Obsidian 문헌 노트 초안 내보내기. liby 자체 vault 출력(services/export.py)과는 별개다."""
 import json
+import os
 import re
+import tempfile
+import unicodedata
+from datetime import datetime
+from zoneinfo import ZoneInfo
 
 from services.export import _ts
 
+KST = ZoneInfo("Asia/Seoul")
+
 _MAX_TAGS = 5
 _SOURCE_TAG = "liby"
+_MAX_TITLE_BYTES = 200  # 접미사와 확장자를 더해도 255바이트를 넘지 않게
 
 
 def clean_tags(tags: list[str]) -> list[str]:
@@ -92,3 +100,46 @@ def render_obsidian_note(note: dict, today: str) -> str:
             lines += [heading, *[f"- {v}" for v in note[key]], ""]
     lines += ["## 내 생각", "- ", "", "### 출처", f"- {source}", "", "### 연결 (이유)", "- ", ""]
     return "\n".join(lines)
+
+
+def _safe_title(title: str) -> str:
+    """파일명이자 위키링크 대상이 되는 제목. 공백은 유지한다."""
+    name = unicodedata.normalize("NFC", title or "")
+    name = " ".join(name.split())
+    name = re.sub(r'[<>:"/\\|?*\[\]#^\x00-\x1f]', "", name)
+    name = name.encode("utf-8")[:_MAX_TITLE_BYTES].decode("utf-8", "ignore")
+    return name.strip(". ") or "untitled"
+
+
+def _claim_path(export_dir: str, stem: str) -> str:
+    """아직 없는 이름을 빈 파일로 선점한다. 기존 파일은 절대 열지 않는다."""
+    number = 1
+    while True:
+        suffix = "" if number == 1 else f" ({number})"
+        path = os.path.join(export_dir, f"{stem}{suffix}.md")
+        try:
+            with open(path, "x"):
+                return path
+        except FileExistsError:
+            number += 1
+
+
+def write_obsidian_note(note: dict, export_dir: str, upgraded: bool = False) -> str:
+    """note를 export_dir에 새 파일로 쓰고 경로를 반환. 실패하면 예외."""
+    content = render_obsidian_note(note, datetime.now(KST).strftime("%Y-%m-%d"))
+    os.makedirs(export_dir, exist_ok=True)
+    stem = _safe_title(note.get("title", "")) + (" (상세)" if upgraded else "")
+    path = _claim_path(export_dir, stem)
+    tmp = None
+    try:
+        fd, tmp = tempfile.mkstemp(suffix=".tmp", dir=export_dir)
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            f.write(content)
+        os.chmod(tmp, 0o644)  # mkstemp 기본 0600이면 동기화 도구가 못 읽을 수 있다
+        os.replace(tmp, path)
+    except BaseException:
+        for leftover in (tmp, path):
+            if leftover and os.path.exists(leftover):
+                os.unlink(leftover)
+        raise
+    return path

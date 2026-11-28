@@ -63,3 +63,40 @@ def test_text_note_has_no_url_source():
         make_note(type="text", source_url="붙여넣은 본문 앞부분\n둘째"), "2026-11-28")
     assert '출처: "직접 입력 텍스트"' in md
     assert "붙여넣은 본문 앞부분" not in md
+
+
+import os
+import unicodedata
+from services.obsidian import write_obsidian_note
+
+
+def test_write_never_overwrites(tmp_path):
+    first = write_obsidian_note(make_note(title="제목"), str(tmp_path / "new"))
+    with open(first, "w", encoding="utf-8") as f:
+        f.write("직접 다듬은 내용")
+    second = write_obsidian_note(make_note(title="제목"), str(tmp_path / "new"))
+    third = write_obsidian_note(make_note(title="제목"), str(tmp_path / "new"))
+    assert [os.path.basename(p) for p in (first, second, third)] == [
+        "제목.md", "제목 (2).md", "제목 (3).md"]
+    with open(first, encoding="utf-8") as f:
+        assert f.read() == "직접 다듬은 내용"
+    assert not list((tmp_path / "new").glob("*.tmp"))
+
+
+def test_upgraded_filename(tmp_path):
+    path = write_obsidian_note(make_note(title="제목"), str(tmp_path), upgraded=True)
+    assert os.path.basename(path) == "제목 (상세).md"
+
+
+def test_filename_is_safe(tmp_path):
+    title = unicodedata.normalize("NFD", 'a<b>:"/\\|?*[c]#^ 끝.')
+    name = os.path.basename(write_obsidian_note(make_note(title=title), str(tmp_path)))
+    assert not set(name) & set('<>:"/\\|?*[]#^')
+    assert unicodedata.is_normalized("NFC", name) and name.endswith("끝.md")
+
+    long_name = os.path.basename(
+        write_obsidian_note(make_note(title="가" * 200), str(tmp_path), upgraded=True))
+    assert len(long_name.encode("utf-8")) <= 255 and long_name.endswith(" (상세).md")
+
+    empty = os.path.basename(write_obsidian_note(make_note(title="///"), str(tmp_path)))
+    assert empty == "untitled.md"
