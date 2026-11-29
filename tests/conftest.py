@@ -23,3 +23,9 @@ def _ensure_bridge_token(monkeypatch):
     """Default provider is now claude-cli, which needs BRIDGE_TOKEN. Provide a dummy
     so tests that don't explicitly construct a provider still pass."""
     monkeypatch.setattr(config, "BRIDGE_TOKEN", "test-token-conftest")
+
+
+@pytest.fixture(autouse=True)
+def _disable_obsidian_export(monkeypatch):
+    """개발 PC의 환경 변수 때문에 테스트가 실제 vault에 쓰지 않게 한다."""
+    monkeypatch.setattr(config, "OBSIDIAN_EXPORT_DIR", "", raising=False)

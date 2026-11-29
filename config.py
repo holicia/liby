@@ -13,6 +13,8 @@ BRIDGE_TOKEN: str = os.getenv("BRIDGE_TOKEN", "")
 BRIDGE_CWD: str = os.getenv("BRIDGE_CWD", "/workspace/liby-runs")
 BRIDGE_TIMEOUT_SEC: int = int(os.getenv("BRIDGE_TIMEOUT_SEC", "900"))
 VAULT_PATH: str = os.getenv("VAULT_PATH", "./vault")
+# Obsidian 문헌 노트 초안을 쓸 폴더. 비어 있으면 내보내기 비활성.
+OBSIDIAN_EXPORT_DIR: str = os.getenv("OBSIDIAN_EXPORT_DIR", "")
 DB_PATH: str = os.getenv("DB_PATH", "./liby.db")
 # YouTube 추출 쿠키(차단 우회). 컨테이너는 /data 마운트 안. 파일 없으면 비활성.
 YOUTUBE_COOKIES_FILE: str = os.getenv("YOUTUBE_COOKIES_FILE", "/data/cookies.txt")

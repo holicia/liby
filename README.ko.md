@@ -80,6 +80,8 @@ python -m uvicorn main:app --port 8000
 | Claude Code CLI (구독) | `claude-cli` | `BRIDGE_TOKEN` + sync-creds |
 | Codex CLI (구독) | `codex-cli` | `BRIDGE_TOKEN` + sync-creds |
 
+Obsidian 내보내기(선택): `OBSIDIAN_HOST_DIR`에 폴더 절대 경로를 넣으면 요약할 때마다 문헌 노트 초안이 생깁니다. 기존 파일은 덮어쓰지 않습니다. Docker 없이 실행할 때는 `OBSIDIAN_EXPORT_DIR`을 설정합니다.
+
 ## 기술 스택
 
 | 레이어 | 기술 |

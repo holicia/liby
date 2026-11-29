@@ -82,6 +82,7 @@ All settings live in `.env` — see [.env.example](.env.example) for the full an
 | `BRIDGE_TOKEN` | Shared secret between liby and the bridge (subscription mode) |
 | `DISCORD_LIBY_TOKEN` / `DISCORD_LIBY_CHANNEL_ID` | Optional Discord bot trigger |
 | `DB_PATH` / `VAULT_PATH` | SQLite file and Markdown vault locations |
+| `OBSIDIAN_HOST_DIR` | Optional (Docker): folder that receives an Obsidian literature-note draft for each summary; existing files are never overwritten. Without Docker, set `OBSIDIAN_EXPORT_DIR` |
 
 ## Architecture
 

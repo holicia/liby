@@ -1,13 +1,17 @@
 import json
+import logging
 import os
 import re
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 import aiosqlite
+import config
 from services.ai.base import SummaryResult
 from services.export import render_note_markdown
+from services.obsidian import write_obsidian_note
 
 KST = ZoneInfo("Asia/Seoul")
+logger = logging.getLogger(__name__)
 
 def safe_filename(title: str) -> str:
     """제목을 파일명으로 안전하게 변환 (Windows 금지 문자 < > : " / \\ | ? * 및 공백 제거)."""
@@ -90,7 +94,20 @@ async def save_note(
             )
         )
         await db.commit()
-        return cursor.lastrowid
+        note_id = cursor.lastrowid
+    await _export_to_obsidian(db_path, note_id)
+    return note_id
+
+async def _export_to_obsidian(db_path: str, note_id: int, upgraded: bool = False) -> None:
+    """Obsidian 내보내기는 부가 기능 — 어떤 실패도 liby 저장을 깨지 않는다."""
+    if not config.OBSIDIAN_EXPORT_DIR:
+        return
+    try:
+        note = await get_note(db_path, note_id)
+        if note:
+            write_obsidian_note(note, config.OBSIDIAN_EXPORT_DIR, upgraded)
+    except Exception:
+        logger.warning("Obsidian 내보내기 실패 (note_id=%s)", note_id, exc_info=True)
 
 async def delete_note(db_path: str, note_id: int) -> str | None:
     """노트 row를 삭제하고 저장돼 있던 md_file_path를 반환(없으면 None).
@@ -323,6 +340,7 @@ async def upgrade_to_detailed(
             )
         )
         await db.commit()
+    await _export_to_obsidian(db_path, note_id, upgraded=True)
     return result
 
 async def get_topics(db_path: str) -> list[dict]:
